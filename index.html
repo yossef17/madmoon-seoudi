@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="topbar"><span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> التوصيل إلى: <strong>مدينتي</strong></span><span class="topbar-links"><a href="#track-order">تتبع طلب</a><a href="#report">مركز المساعدة</a><span>العربية</span></span></div>
+  <div class="topbar"><span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> التوصيل إلى: <strong>مدينتي</strong></span><span class="topbar-links"><a href="#track-order">تتبع طلب</a><a href="#report">مركز المساعدة</a><a href="Software/admins/admin_dashboard.php" id="admin-top-link">لوحة التحكم</a><button type="button" class="topbar-btn" id="lang-toggle" aria-label="Switch language">English</button><button type="button" class="topbar-btn" id="theme-toggle" aria-label="الوضع الداكن">🌙</button></span></div>
 
   <header class="header" id="top">
     <a class="brand" href="#top" aria-label="مضمون سعودي">
@@ -27,6 +27,7 @@
       <a href="#smart-list">قائمتي</a>
       <a href="#track-order">تتبع طلب</a>
       <a href="#report">مركز التقارير</a>
+      <a href="Software/admins/admin_dashboard.php" class="admin-nav-link">لوحة التحكم</a>
     </nav>
     <div class="header-actions">
       <label class="search-box">
@@ -39,6 +40,7 @@
     </div>
   </header>
 
+  <div class="offers-ticker" aria-label="عروض اليوم"><div class="ticker-track" id="ticker-track"><span>خصم 10% بكوبون MADMOON10</span><span>توصيل مجاني للطلبات فوق 300 ج.م</span><span>كل منتج بشارة ثقة مضمون</span><span>نقطة ولاء لكل 10 ج.م</span><span>خصم 10% بكوبون MADMOON10</span><span>توصيل مجاني للطلبات فوق 300 ج.م</span><span>كل منتج بشارة ثقة مضمون</span><span>نقطة ولاء لكل 10 ج.م</span></div></div>
   <main>
     <!-- Hero -->
     <section class="hero">
@@ -51,9 +53,10 @@
           <button class="btn btn-outline" id="hero-chat-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> جرّب مساعد التسوق</button>
         </div>
         <ul class="hero-stats">
-          <li><strong>+500</strong><span>منتج موثوق</span></li>
-          <li><strong>30 ثانية</strong><span>لعمل تقرير</span></li>
-          <li><strong>100%</strong><span>سعر مضمون</span></li>
+          <li><strong data-count="500" data-prefix="+">+500</strong><span>منتج موثوق</span></li>
+          <li><strong><span data-count="30">30</span> ثانية</strong><span>لعمل تقرير</span></li>
+          <li><strong><span data-count="100">100</span>%</strong><span>سعر مضمون</span></li>
+          <li><strong id="savings-counter">0 ج.م</strong><span>إجمالي توفيرك مع مضمون</span></li>
         </ul>
       </div>
       <div class="hero-media">
@@ -236,6 +239,7 @@
       <div><img class="footer-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><strong class="footer-brand">مضمون — سعودي</strong><p>تسوق بثقة من سنة 1938. منتج مضمون، سعر مضمون، وحقك مضمون.</p></div>
       <div><h4>تسوق</h4><a href="#categories">التصنيفات</a><a href="#deals">عروض اليوم</a><a href="#shop">كل المنتجات</a></div>
       <div><h4>الثقة</h4><a href="#madmoon">ليه مضمون؟</a><a href="#report">مركز التقارير</a><a href="#report">متابعة تذكرة</a></div>
+      <div><h4>الإدارة</h4><a href="Software/admins/admin_dashboard.php">لوحة التحكم</a><a href="#track-order">تتبع طلب</a></div>
       <div><h4>تواصل</h4><p>الخط الساخن: 19380</p><p>support@madmoon.local</p><p>يوميًا 8 صباحًا – 12 منتصف الليل</p></div>
     </div>
     <p class="copyright">© <span id="year"></span> Madmoon / Seoudi Market — مشروع أكاديمي</p>
@@ -349,6 +353,7 @@
         <div id="my-orders"><p class="muted">جارٍ تحميل طلباتك…</p></div>
         <h3 class="account-h">منتجاتي المفضلة</h3>
         <div id="account-favs" class="account-favs"></div>
+        <a class="btn btn-primary btn-block" id="account-admin-btn" href="Software/admins/admin_dashboard.php" hidden>فتح لوحة التحكم</a>
         <button class="btn btn-outline-dark btn-block" id="logout-btn" type="button">تسجيل الخروج</button>
       </div>
     </div>
@@ -403,6 +408,7 @@
   <section class="chat-panel" id="chat-panel" aria-label="مساعد التسوق الذكي" aria-hidden="true">
     <div class="chat-head">
       <div><strong>مساعد التسوق الذكي</strong><small>قولّي الوصفة أو الميزانية وأنا أجهز لك الطلب</small></div>
+      <button class="close-btn light" id="tts-toggle" type="button" aria-label="تشغيل الرد الصوتي" title="الرد الصوتي">🔇</button>
       <button class="close-btn light" id="chat-close" type="button" aria-label="إغلاق الشات">✕</button>
     </div>
     <div class="chat-messages" id="chat-messages"></div>
