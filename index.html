@@ -17,7 +17,8 @@
     <a class="brand" href="#top" aria-label="مضمون سعودي">
       <img class="brand-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><span class="brand-text"><strong>مضمون</strong><small>Seoudi Market</small></span>
     </a>
-    <nav class="main-nav" aria-label="التنقل الرئيسي">
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+    <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي">
       <a href="#categories">التصنيفات</a>
       <a href="#deals">عروض اليوم</a>
       <a href="#shop">المنتجات</a>
@@ -30,7 +31,7 @@
     <div class="header-actions">
       <label class="search-box">
         <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-        <input id="search-input" type="search" placeholder="دوّر على منتج…" aria-label="بحث عن منتج" autocomplete="off" /><div class="search-suggest" id="search-suggest" hidden></div>
+        <input id="search-input" type="search" placeholder="دوّر على منتج…" aria-label="بحث عن منتج" autocomplete="off" /><button class="search-clear" id="search-clear" type="button" aria-label="مسح البحث" hidden>✕</button><div class="search-suggest" id="search-suggest" hidden></div>
       </label>
       <button class="icon-btn" id="fav-btn" type="button" title="المفضلة" aria-label="المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="count" id="fav-count">0</span></button>
       <button class="icon-btn" id="cart-btn" type="button" title="السلة" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="count" id="cart-count">0</span></button>
@@ -79,7 +80,7 @@
         <div><h2>عروض فلاش اليوم ⚡</h2><p>خصومات حقيقية وسعر مضمون لحد نهاية اليوم — الحق قبل ما تخلص</p></div>
         <div class="countdown" aria-label="الوقت المتبقي على العروض">ينتهي خلال <strong id="countdown">--:--:--</strong></div>
       </div>
-      <div class="deals-row" id="deals-row"></div>
+      <div class="row-wrap"><button class="row-arrow" type="button" data-row-scroll="deals-row|1" aria-label="التالي">‹</button><div class="deals-row" id="deals-row"></div><button class="row-arrow" type="button" data-row-scroll="deals-row|-1" aria-label="السابق">›</button></div>
     </section>
 
     <!-- Shop -->
@@ -99,13 +100,13 @@
       </div>
       <div class="products-grid" id="products-grid"></div>
       <div class="load-more-wrap"><button class="btn btn-outline-dark" id="load-more-btn" type="button" hidden>عرض المزيد من المنتجات</button></div>
-      <p class="empty-msg" id="empty-msg" hidden>مفيش منتجات مطابقة لبحثك. جرّب كلمة تانية أو امسح الفلتر.</p>
+      <div class="empty-msg" id="empty-msg" hidden></div>
     </section>
 
     <!-- Smart recommendations -->
     <section class="section" id="recommended">
       <div class="section-head"><h2>مقترح لك</h2><p id="recommended-note">اقتراحات ذكية على حسب سلتك ومفضلتك وآخر تصنيف شفته</p></div>
-      <div class="deals-row" id="recommended-row"></div>
+      <div class="row-wrap"><button class="row-arrow" type="button" data-row-scroll="recommended-row|1" aria-label="التالي">‹</button><div class="deals-row" id="recommended-row"></div><button class="row-arrow" type="button" data-row-scroll="recommended-row|-1" aria-label="السابق">›</button></div>
     </section>
 
     <!-- Recently viewed -->
@@ -274,7 +275,7 @@
         <div class="auth-split" id="login-view">
           <form class="auth-form" id="login-form" novalidate>
             <img class="auth-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" />
-            <h2>Welcome Back!</h2>
+            <h2 dir="ltr" class="en-title">Welcome Back!</h2>
             <p class="muted">سجّل دخولك وكمل تسوقك بثقة</p>
             <label>رقم الهاتف أو البريد الإلكتروني *
               <input id="login-identifier" type="text" placeholder="01xxxxxxxxx أو you@example.com" autocomplete="username" />
@@ -291,11 +292,12 @@
             <button class="btn btn-primary btn-block auth-submit" type="submit" id="login-submit">تسجيل الدخول ←</button>
             <p class="form-error" id="login-error" role="alert" hidden></p>
             <div class="auth-divider"><span>أو</span></div>
-            <button class="btn btn-google btn-block" type="button" disabled title="الدخول بجوجل غير مفعّل في النسخة الأكاديمية">G &nbsp;الدخول بجوجل — غير مفعّل حاليًا</button>
+            <button class="btn btn-google btn-block" type="button" id="google-login-btn"><span class="google-g" aria-hidden="true">G</span> الدخول باستخدام Google</button>
+            <p class="form-error" id="google-error" role="alert" hidden></p>
           </form>
           <aside class="auth-side">
             <img class="auth-side-img" src="https://static.vecteezy.com/system/resources/thumbnails/073/307/068/small/fresh-assortment-of-colorful-vegetables-including-carrots-tomatoes-cucumbers-and-leafy-greens-in-a-brown-paper-bag-on-a-textured-dark-surface-showcasing-healthy-eating-concept-photo.jpeg" alt="كيس بقالة سعودي مليان خضار طازج" loading="lazy" onerror="this.hidden=true" />
-            <h3>New Customer?</h3>
+            <h3 dir="ltr" class="en-title">New Customer?</h3>
             <p>اعمل حسابك في ثواني واستمتع بعروض ونقاط ولاء وطلبات أسرع.</p>
             <button class="btn btn-outline-dark" type="button" data-auth-switch="register">إنشاء حساب جديد</button>
           </aside>
@@ -304,12 +306,12 @@
         <div class="auth-split register-split" id="register-view" hidden>
           <aside class="auth-brand-side">
             <span class="auth-brand-kicker">Seoudi Market</span>
-            <h3>Fresh groceries,<br />delivered to your door.</h3>
+            <h3 dir="ltr" class="en-title">Fresh groceries,<br />delivered to your door.</h3>
             <p>منتجات طازجة مضمونة الجودة، توصل لحد باب بيتك.</p>
             <img class="auth-brand-img" src="https://static.vecteezy.com/system/resources/thumbnails/068/266/818/small/colorful-basket-of-fresh-vegetables-and-fruits-on-table-free-photo.jpg" alt="سلة خضار وفاكهة طازجة" loading="lazy" onerror="this.hidden=true" />
           </aside>
           <form class="auth-form" id="register-form" novalidate>
-            <h2>Create your account</h2>
+            <h2 dir="ltr" class="en-title">Create your account</h2>
             <p class="muted">انضم لعيلة مضمون وابدأ التسوق بثقة</p>
             <label>الاسم بالكامل *
               <input id="register-name" type="text" placeholder="اسمك" maxlength="100" autocomplete="name" />
@@ -333,6 +335,8 @@
             </label>
             <button class="btn btn-primary btn-block auth-submit" type="submit" id="register-submit">إنشاء الحساب</button>
             <p class="form-error" id="register-error" role="alert" hidden></p>
+            <div class="auth-divider"><span>أو</span></div>
+            <button class="btn btn-google btn-block" type="button" id="google-register-btn"><span class="google-g" aria-hidden="true">G</span> إنشاء حساب باستخدام Google</button>
             <p class="auth-switch-line">عندك حساب بالفعل؟ <button type="button" class="link-btn" data-auth-switch="login">سجّل دخول</button></p>
           </form>
         </div>
@@ -407,6 +411,13 @@
       <button type="button" data-chat-suggest="معايا 500 جنيه، رتبلي طلبات الأسبوع">طلبات بـ500 جنيه</button>
       <button type="button" data-chat-suggest="عايز أبلغ عن مشكلة في منتج">الإبلاغ عن مشكلة</button>
       <button type="button" data-chat-suggest="بدور على جبنة">بدور على جبنة</button>
+    </div>
+    <div class="voice-status" id="voice-status" hidden>
+      <span class="voice-dot" aria-hidden="true"></span>
+      <span id="voice-status-text">بسمعك… اتكلم براحتك</span>
+      <strong id="voice-timer" dir="ltr">0:00</strong>
+      <button type="button" class="voice-action" id="voice-stop">إيقاف ومراجعة</button>
+      <button type="button" class="voice-action cancel" id="voice-cancel">إلغاء</button>
     </div>
     <form class="chat-form" id="chat-form">
       <button class="voice-btn" id="voice-btn" type="button" aria-label="اتكلم مع المساعد بالصوت" title="مساعد صوتي بالعربي">🎙️</button>

@@ -122,7 +122,7 @@ let budgetPlan = [];
 let loyaltyPoints = loadJSON('madmoon_points', 0);
 
 const $ = sel => document.querySelector(sel);
-const money = n => `${Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م`;
+const money = n => `\u2066${Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 })} ج.م\u2069`;
 const byId = id => products.find(p => String(p.id) === String(id));
 
 function loadJSON(key, fallback) {
@@ -132,12 +132,26 @@ function loadJSON(key, fallback) {
 function saveJSON(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 
 let toastTimer;
-function toast(message) {
+function hideToast() { $('#toast').hidden = true; clearTimeout(toastTimer); }
+function toast(message, product = null) {
   const el = $('#toast');
-  el.textContent = message;
-  el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  if (product) {
+    el.innerHTML = `${product.image ? `<img class="toast-img" src="${escapeHTML(product.image)}" alt="" onerror="this.remove()" />` : ''}
+      <span class="toast-text"><strong>اتضافت للسلة ✓</strong><small>${escapeHTML(product.name)} — ${money(product.price)}</small></span>
+      <button type="button" class="toast-go" id="toast-go">شوف السلة</button>
+      <button type="button" class="toast-close" id="toast-close" aria-label="إغلاق الإشعار">✕</button>`;
+    el.classList.add('toast-rich');
+    el.querySelector('#toast-go').addEventListener('click', () => { hideToast(); openCart(); });
+    el.querySelector('#toast-close').addEventListener('click', hideToast);
+    el.onclick = e => { if (!e.target.closest('button')) { hideToast(); openCart(); } };
+  } else {
+    el.textContent = message;
+    el.classList.remove('toast-rich');
+    el.onclick = null;
+  }
+  el.hidden = false;
+  toastTimer = setTimeout(hideToast, product ? 5500 : 3200);
 }
 
 /* ============ تحميل المنتجات من الباك إند ============ */
@@ -183,6 +197,7 @@ function productImage(p, cls = '') {
 function productCard(p) {
   const discount = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   const isFav = favourites.includes(p.id) || favourites.includes(String(p.id));
+  const inCompare = compareIds.some(c => String(c) === String(p.id));
   return `
   <article class="product-card">
     <div class="product-visual" data-quick="${p.id}" title="عرض سريع">
@@ -194,18 +209,21 @@ function productCard(p) {
     <div class="product-body">
       <span class="product-cat">${CATEGORY_NAME[p.category] || ''}</span>
       <h3 class="product-name">${escapeHTML(p.name)}</h3>
-      <span class="product-unit">${escapeHTML(p.unit || '')}</span>
       <p class="product-desc">${escapeHTML(p.description || '')}</p>
-      ${p.stock <= 20 ? `<span class="stock-note low">باقي ${p.stock} بس — الحق قبل ما يخلص</span>` : `<span class="stock-note">متوفر في المخزون</span>`}
-      <span class="product-rating">${ICONS.star} ${p.rating} <span class="rating-note">جودة مضمونة</span></span>
+      <div class="product-meta">
+        <span class="product-rating">${ICONS.star} ${p.rating}</span>
+        <span class="meta-dot">•</span><span>${escapeHTML(p.unit || '')}</span>
+        <span class="meta-dot">•</span>
+        ${p.stock <= 20 ? `<span class="stock-note low">باقي ${p.stock} بس</span>` : `<span class="stock-note">متوفر</span>`}
+      </div>
       <div class="price-row">
         <span class="price">${money(p.price)}</span>
         ${p.oldPrice > p.price ? `<span class="old-price">${money(p.oldPrice)}</span>` : ''}
       </div>
+      <button class="add-btn" type="button" data-add="${p.id}">${ICONS.cart} أضف للسلة</button>
       <div class="product-actions">
-        <button class="add-btn" type="button" data-add="${p.id}">${ICONS.cart} أضف للسلة</button>
-        <button class="mini-btn ${compareIds.some(c => String(c) === String(p.id)) ? 'is-on' : ''}" type="button" data-compare="${p.id}" title="قارن المنتج">قارن</button>
-        <button class="mini-btn" type="button" data-list-add="${p.id}" title="أضف لقائمة التسوق">+ قائمتي</button>
+        <button class="mini-btn ${inCompare ? 'is-on' : ''}" type="button" data-compare="${p.id}" title="قارن المنتج" aria-pressed="${inCompare}">⚖ قارن</button>
+        <button class="mini-btn" type="button" data-list-add="${p.id}" title="أضف لقائمة التسوق">＋ قائمتي</button>
       </div>
     </div>
   </article>`;
@@ -249,7 +267,19 @@ function renderProducts() {
   $('#products-grid').innerHTML = list.slice(0, visibleCount).map(productCard).join('');
   $('#load-more-btn').hidden = list.length <= visibleCount;
   $('#load-more-btn').textContent = `عرض المزيد (${list.length - visibleCount} منتج باقي)`;
-  $('#empty-msg').hidden = list.length > 0;
+  const emptyBox = $('#empty-msg');
+  emptyBox.hidden = list.length > 0;
+  if (!list.length) {
+    const alts = searchAlternatives(searchTerm);
+    emptyBox.innerHTML = `<div class="empty-card">
+      <strong>${searchTerm ? `«${escapeHTML(searchTerm)}» غير متوفر حاليًا` : 'مفيش منتجات مطابقة'}</strong>
+      <p>بنعتذر لك، المنتج ده مش موجود عندنا دلوقتي، وهنوفره في أقرب وقت ممكن إن شاء الله.</p>
+      ${alts.length ? `<p class="empty-alts-title">يمكن يعجبك من البدائل القريبة:</p>
+      <div class="empty-alts">${alts.map(p => `<button type="button" class="list-chip" data-suggest="${p.id}">${escapeHTML(p.name)} — ${money(p.price)}</button>`).join('')}</div>` : ''}
+      <button type="button" class="btn btn-outline-dark" id="empty-clear">مسح البحث والفلاتر</button>
+    </div>`;
+    emptyBox.querySelector('#empty-clear')?.addEventListener('click', clearSearchAndFilters);
+  }
   $('#shop-subtitle').textContent = showFavouritesOnly
     ? 'منتجاتك المفضلة المحفوظة'
     : 'منتجات بشارة ثقة «مضمون» وسعر واضح من غير مفاجآت';
@@ -344,7 +374,7 @@ function addToCart(id, qty = 1, silent = false) {
   saveJSON('madmoon_cart', cart);
   renderCart();
   renderRecommended();
-  if (!silent) toast(`اتضافت «${byId(id)?.name || 'المنتج'}» للسلة`);
+  if (!silent) toast('', byId(id) || { name: 'المنتج', price: 0 });
 }
 
 function toggleFavourite(id) {
@@ -627,6 +657,33 @@ function closeChat() {
 function localChatFallback(message) {
   const text = message.toLowerCase();
   const pick = names => names.map(n => products.find(p => p.name.includes(n))).filter(Boolean);
+  const mentioned = products.filter(p =>
+    p.name.split(/\s+/).some(w => w.length > 2 && text.includes(w)) || text.includes(p.name));
+  if (/سعر|بكام|كام تمن|تمن/.test(text) && mentioned.length) {
+    const p = mentioned[0];
+    return { reply: `${p.name} (${p.unit}) سعره ${money(p.price)}${p.oldPrice > p.price ? ` بدل ${money(p.oldPrice)} في عرض اليوم` : ''}، و${p.stock > 20 ? 'متوفر في المخزون' : `باقي منه ${p.stock} بس`}.`, products: [p] };
+  }
+  if (/مخزون|متوفر|موجود|خلص/.test(text) && mentioned.length) {
+    const p = mentioned[0];
+    return { reply: p.stock > 0 ? `أيوه، ${p.name} متوفر دلوقتي${p.stock <= 20 ? ` بس باقي ${p.stock} بس، الحق قبل ما يخلص` : ''} وسعره ${money(p.price)}.` : `${p.name} خلص من المخزون حاليًا، وهنوفره قريب.`, products: [p] };
+  }
+  if (/توصيل|شحن|بيوصل|مدة/.test(text)) {
+    return { reply: 'التوصيل مجاني للطلبات اللي فوق 300 ج.م بعد الخصم، وغير كده رسوم التوصيل 25 ج.م، والدفع عند الاستلام. بنوصل يوميًا من 8 صباحًا لحد 12 منتصف الليل.', products: [] };
+  }
+  if (/كوبون|خصم|عرض/.test(text)) {
+    const deals = [...products].filter(p => p.oldPrice > p.price)
+      .sort((a, b) => (1 - b.price / b.oldPrice) - (1 - a.price / a.oldPrice)).slice(0, 4);
+    return { reply: 'عندك كوبون MADMOON10 بيديك خصم 10% في السلة، ودي أقوى عروض اليوم:', products: deals };
+  }
+  if (/نقاط|ولاء/.test(text)) {
+    return { reply: `نقاط الولاء بتتحسب نقطة لكل 10 ج.م في طلبك وبتتسجل مع كل طلب. رصيدك الحالي ${loyaltyPoints} نقطة.`, products: [] };
+  }
+  if (/شكرا|تسلم|ممتاز/.test(text)) {
+    return { reply: 'العفو، ده واجبنا في مضمون. لو محتاج أي حاجة تانية في طلباتك أنا موجود.', products: [] };
+  }
+  if (/سلام|اهلا|أهلا|مرحبا|صباح|مساء/.test(text)) {
+    return { reply: 'أهلًا بيك في مضمون. قولّي عايز تطبخ إيه، أو ميزانيتك كام، أو بتدور على منتج معين، أو اسألني عن سعر ومخزون أي منتج.', products: [] };
+  }
   if (text.includes('بشاميل') || text.includes('مكرونة')) {
     const items = pick(['مكرونة', 'لبن', 'دقيق', 'سمن', 'جبنة']);
     return { reply: 'تمام! دي مقادير المكرونة بالبشاميل من منتجات مضمون، تقدر تضيفها كلها للسلة بضغطة واحدة', products: items };
@@ -641,13 +698,26 @@ function localChatFallback(message) {
   if (text.includes('مشكلة') || text.includes('تقرير') || text.includes('بايظ') || text.includes('بلغ')) {
     return { reply: 'حقك مضمون معانا روح لمركز التقارير تحت، اكتب اسم المنتج والمشكلة وارفع صورة، وهتاخد رقم تذكرة للمتابعة فورًا.', products: [] };
   }
-  const found = products.filter(p => text.split(/\s+/).some(w => w.length > 2 && p.name.includes(w))).slice(0, 4);
-  if (found.length) return { reply: 'لقيت لك المنتجات دي بشارة مضمون', products: found };
-  return { reply: 'أقدر أساعدك في مقادير وصفة، أو ترتيب طلبات على قد ميزانية، أو البحث عن منتج، أو الإبلاغ عن مشكلة. جرّب واحدة من الاقتراحات تحت', products: [] };
+  if (mentioned.length) return { reply: 'لقيت لك المنتجات دي بشارة مضمون', products: mentioned.slice(0, 4) };
+  const alts = searchAlternatives(message.trim(), 3);
+  return { reply: 'المنتج أو الطلب ده مش واضح عندي في كتالوج مضمون الحالي، ومش هقدر أخترع معلومة مش عندي. جرّب اسم منتج من المتجر أو اسألني عن وصفة وميزانية وعروض، ودي بدائل قريبة ممكن تناسبك:', products: alts };
 }
 
 async function sendChat(message) {
   addMessage(message, 'user');
+  const orderMatch = message.toUpperCase().match(/ORD-[A-Z0-9]{4,}/);
+  if (orderMatch) {
+    const typing = addMessage('…بدور على طلبك', 'bot');
+    try {
+      const order = await fetchOrderTracking(orderMatch[0]);
+      typing.remove();
+      addMessage(`طلبك ${order.order_code} حالته دلوقتي: ${ORDER_STATUS_AR[order.status] || order.status}.\nالإجمالي ${money(order.total)} دفع عند الاستلام، وفيه ${(order.items || []).map(i => `${i.name} × ${i.qty}`).join('، ')}.`, 'bot');
+    } catch {
+      typing.remove();
+      addMessage(`مش لاقي طلب بالكود ${orderMatch[0]} في النظام. اتأكد من الكود زي ما وصلك بعد تأكيد الشراء، أو تابع من قسم «تتبع طلبك» في الصفحة.`, 'bot');
+    }
+    return;
+  }
   const typing = addMessage('…بيفكر', 'bot');
   try {
     const res = await fetch('Software/ai_chat.php', {
@@ -944,6 +1014,7 @@ async function submitCheckout(event) {
     const order = data.order;
     loyaltyPoints += order.points_earned || 0;
     saveJSON('madmoon_points', loyaltyPoints);
+    lastOrderCode = order.order_code;
     saveJSON('madmoon_last_order', order.order_code);
     cart = {}; saveJSON('madmoon_cart', cart);
     appliedCoupon = ''; saveJSON('madmoon_coupon', '');
@@ -979,6 +1050,40 @@ function showOrderTracking(order) {
     + `<p class="budget-summary">الإجمالي ${money(order.total)}${order.coupon_code ? ` (كوبون ${escapeHTML(order.coupon_code)} -${money(order.discount)})` : ''} • نقاط مكتسبة ${order.points_earned || 0}</p>`;
 }
 
+let lastOrderCode = loadJSON('madmoon_last_order', '');
+
+async function fetchOrderTracking(code) {
+  const res = await fetch(`Software/orders.php?action=track&code=${encodeURIComponent(code)}`);
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.ok) throw new Error(data?.error || 'server');
+  return data.order;
+}
+
+async function goToTracking(code) {
+  const clean = String(code || '').trim().toUpperCase();
+  if (!clean) return;
+  lastOrderCode = clean;
+  saveJSON('madmoon_last_order', clean);
+  $('#checkout-modal').hidden = true;
+  closeAuth();
+  $('#order-code').value = clean;
+  const errorBox = $('#order-track-error');
+  errorBox.hidden = true;
+  // الانتقال بعد إغلاق المودال فعليًا حتى لا يلغي المتصفح التمرير
+  requestAnimationFrame(() => setTimeout(() => {
+    $('#track-order').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60));
+  try {
+    showOrderTracking(await fetchOrderTracking(clean));
+  } catch (err) {
+    $('#order-track-result').hidden = true;
+    errorBox.textContent = err.message && err.message !== 'server' && err.message !== 'Failed to fetch'
+      ? err.message
+      : 'ما قدرناش نتتبع الطلب دلوقتي. اتأكد من الكود وإن السيرفر شغال.';
+    errorBox.hidden = false;
+  }
+}
+
 async function trackOrder(event) {
   event.preventDefault();
   const code = $('#order-code').value.trim();
@@ -986,10 +1091,7 @@ async function trackOrder(event) {
   errorBox.hidden = true;
   if (!code) { errorBox.textContent = 'اكتب كود الطلب الأول'; errorBox.hidden = false; return; }
   try {
-    const res = await fetch(`Software/orders.php?action=track&code=${encodeURIComponent(code)}`);
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok) throw new Error(data?.error || 'server');
-    showOrderTracking(data.order);
+    showOrderTracking(await fetchOrderTracking(code));
   } catch (err) {
     errorBox.textContent = err.message && err.message !== 'server' && err.message !== 'Failed to fetch'
       ? err.message
@@ -999,50 +1101,148 @@ async function trackOrder(event) {
 }
 
 /* اقتراحات البحث الفورية */
+function searchAlternatives(term, limit = 4) {
+  if (!term) return [...products].sort((a, b) => b.rating - a.rating).slice(0, limit);
+  const letters = new Set(term.replace(/\s+/g, '').split(''));
+  return products
+    .map(p => {
+      const hay = `${p.name} ${p.description || ''} ${CATEGORY_NAME[p.category] || ''}`;
+      let score = 0;
+      letters.forEach(ch => { if (hay.includes(ch)) score += 1; });
+      if (p.name.startsWith(term[0])) score += 3;
+      return { p, score };
+    })
+    .filter(x => x.score >= 2)
+    .sort((a, b) => b.score - a.score || b.p.rating - a.p.rating)
+    .slice(0, limit).map(x => x.p);
+}
+
+function clearSearchAndFilters() {
+  searchTerm = ''; activeCategory = 'all'; showFavouritesOnly = false; visibleCount = 16;
+  $('#search-input').value = '';
+  $('#search-clear').hidden = true;
+  $('#search-suggest').hidden = true;
+  renderCategories(); renderChips(); renderProducts();
+}
+
 function renderSearchSuggestions(term) {
   const box = $('#search-suggest');
   if (!term) { box.hidden = true; box.innerHTML = ''; return; }
   const matches = products
-    .filter(p => `${p.name} ${CATEGORY_NAME[p.category] || ''}`.includes(term))
+    .filter(p => `${p.name} ${p.description || ''} ${CATEGORY_NAME[p.category] || ''}`.includes(term))
     .slice(0, 6);
-  if (!matches.length) { box.hidden = true; return; }
+  if (!matches.length) {
+    const alts = searchAlternatives(term, 3);
+    box.innerHTML = `<div class="suggest-empty">
+      <strong>«${escapeHTML(term)}» غير متوفر حاليًا</strong>
+      <span>بنعتذر لك، وهنوفره في أقرب وقت ممكن.</span>
+      ${alts.length ? '<span class="suggest-alts-title">بدائل قريبة ممكن تعجبك:</span>' : ''}
+    </div>` + alts.map(p => `
+    <button type="button" data-suggest="${p.id}">
+      ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
+      <span class="suggest-info"><strong>${escapeHTML(p.name)}</strong><small>${CATEGORY_NAME[p.category] || ''} • ${escapeHTML(p.unit || '')}</small></span>
+      <small class="suggest-price">${money(p.price)}</small>
+    </button>`).join('');
+    box.hidden = false;
+    return;
+  }
   box.innerHTML = matches.map(p => `
     <button type="button" data-suggest="${p.id}">
       ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
-      <span>${escapeHTML(p.name)}</span><small>${money(p.price)}</small>
+      <span class="suggest-info"><strong>${escapeHTML(p.name)}</strong><small>${CATEGORY_NAME[p.category] || ''} • ${escapeHTML(p.unit || '')}${p.stock <= 20 ? ` • باقي ${p.stock}` : ''}</small></span>
+      <small class="suggest-price">${money(p.price)}</small>
     </button>`).join('');
   box.hidden = false;
 }
 
-/* مساعد صوتي بالعربي */
+/* مساعد صوتي بالعربي: بدء/إيقاف/إلغاء ومراجعة النص قبل الإرسال */
 function setupVoice() {
   const btn = $('#voice-btn');
+  const status = $('#voice-status');
+  const statusText = $('#voice-status-text');
+  const timerEl = $('#voice-timer');
+  const input = $('#chat-input');
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) {
     btn.disabled = true;
     btn.title = 'المتصفح ده لا يدعم الإدخال الصوتي — اكتب طلبك بدل كده';
+    btn.setAttribute('aria-label', 'الإدخال الصوتي غير مدعوم في هذا المتصفح');
     return;
   }
   const recognition = new Recognition();
   recognition.lang = 'ar-EG';
-  recognition.interimResults = false;
+  recognition.interimResults = true;
+  recognition.continuous = true;
   recognition.maxAlternatives = 1;
-  btn.addEventListener('click', () => {
-    try { recognition.start(); btn.classList.add('listening'); toast('سامعك… اتكلم دلوقتي'); }
-    catch { /* شغال بالفعل */ }
-  });
-  recognition.addEventListener('result', event => {
-    const text = event.results[0][0].transcript.trim();
-    btn.classList.remove('listening');
-    if (text) { $('#chat-input').value = text; sendChat(text); }
-  });
-  recognition.addEventListener('error', () => {
-    btn.classList.remove('listening');
-    toast('ما سمعتكش كويس، جرّب تاني أو اكتب طلبك');
-  });
-  recognition.addEventListener('end', () => btn.classList.remove('listening'));
-}
+  let listening = false, cancelled = false, startedAt = 0, timer = null, finalText = '';
 
+  function setStatus(text) { statusText.textContent = text; }
+  function tick() {
+    const sec = Math.floor((Date.now() - startedAt) / 1000);
+    timerEl.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
+  function endUI() {
+    listening = false;
+    btn.classList.remove('listening');
+    btn.textContent = '🎙️';
+    status.hidden = true;
+    clearInterval(timer);
+  }
+  function start() {
+    cancelled = false; finalText = '';
+    try {
+      recognition.start();
+      listening = true;
+      startedAt = Date.now();
+      timerEl.textContent = '0:00';
+      clearInterval(timer); timer = setInterval(tick, 500);
+      status.hidden = false;
+      setStatus('بسمعك… اتكلم براحتك، والنص هيظهر للمراجعة قبل الإرسال');
+      btn.classList.add('listening');
+      btn.textContent = '⏹';
+    } catch { /* شغال بالفعل */ }
+  }
+  function stop() { if (listening) { try { recognition.stop(); } catch {} } }
+  function cancel() {
+    cancelled = true;
+    if (listening) { try { recognition.abort(); } catch {} }
+    input.value = '';
+    endUI();
+    toast('اتلغى التسجيل الصوتي');
+  }
+  btn.addEventListener('click', () => listening ? stop() : start());
+  $('#voice-stop').addEventListener('click', stop);
+  $('#voice-cancel').addEventListener('click', cancel);
+  recognition.addEventListener('result', event => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalText += transcript + ' ';
+      else interim += transcript;
+    }
+    input.value = (finalText + interim).trim();
+    setStatus(interim ? 'بسمعك… كمّل كلامك' : 'سمعتك، راجع النص وعدّله لو حابب قبل ما تبعت');
+  });
+  recognition.addEventListener('error', event => {
+    if (cancelled) return;
+    endUI();
+    const messages = {
+      'not-allowed': 'المتصفح منع استخدام الميكروفون. اسمح بيه من إعدادات المتصفح أو اكتب طلبك.',
+      'no-speech': 'ما سمعتش صوت، قرّب من الميكروفون وجرّب تاني أو اكتب طلبك.',
+      'audio-capture': 'مش لاقي ميكروفون شغال على الجهاز، اكتب طلبك بدل كده.',
+      'network': 'خدمة التعرف على الصوت محتاجة نت، اكتب طلبك دلوقتي.',
+    };
+    toast(messages[event.error] || 'حصلت مشكلة في التسجيل الصوتي، جرّب تاني أو اكتب طلبك');
+  });
+  recognition.addEventListener('end', () => {
+    const hadText = input.value.trim().length > 0;
+    endUI();
+    if (!cancelled && hadText) {
+      input.focus();
+      toast('راجع كلامك في مربع الكتابة، وعدّله لو حابب، وبعدين دوس إرسال');
+    }
+  });
+}
 
 /* ============ الأحداث ============ */
 document.addEventListener('click', event => {
@@ -1098,13 +1298,7 @@ document.addEventListener('click', event => {
     return;
   }
   const trackCode = event.target.closest('[data-track-code]');
-  if (trackCode) {
-    closeAuth();
-    $('#order-code').value = trackCode.dataset.trackCode;
-    $('#track-order').scrollIntoView({ behavior: 'smooth' });
-    trackOrder(new Event('submit'));
-    return;
-  }
+  if (trackCode) { goToTracking(trackCode.dataset.trackCode); return; }
   const quick = event.target.closest('[data-quick]');
   if (quick) { openQuickView(quick.dataset.quick); return; }
   const chip = event.target.closest('[data-chip]');
@@ -1119,13 +1313,25 @@ document.addEventListener('click', event => {
 $('#search-input').addEventListener('input', e => {
   searchTerm = e.target.value.trim();
   visibleCount = 16;
+  $('#search-clear').hidden = !searchTerm;
   renderProducts();
   renderSearchSuggestions(searchTerm);
 });
+$('#search-input').addEventListener('focus', e => {
+  // البحث يفتح في مكانه من غير ما ينقل الصفحة لأي قسم
+  if (e.target.value.trim()) renderSearchSuggestions(e.target.value.trim());
+});
+$('#search-input').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  $('#search-suggest').hidden = true;
+  if (filteredProducts().length) $('#shop').scrollIntoView({ behavior: 'smooth' });
+  else renderSearchSuggestions(searchTerm);
+});
+$('#search-clear').addEventListener('click', () => { clearSearchAndFilters(); $('#search-input').focus(); });
 document.addEventListener('click', e => {
   if (!e.target.closest('.search-box')) $('#search-suggest').hidden = true;
 });
-$('#search-input').addEventListener('focus', () => $('#shop').scrollIntoView({ behavior: 'smooth' }));
 
 $('#cart-btn').addEventListener('click', openCart);
 $('#cart-close').addEventListener('click', closeCart);
@@ -1138,6 +1344,41 @@ $('#fav-btn').addEventListener('click', () => {
 $('#checkout-btn').addEventListener('click', openCheckout);
 
 $('#account-btn').addEventListener('click', openAuth);
+document.querySelectorAll('#google-login-btn, #google-register-btn').forEach(btn =>
+  btn.addEventListener('click', () => { window.location.href = 'Software/google_auth.php'; }));
+
+/* قائمة التنقل على الشاشات الصغيرة */
+const navToggle = $('#nav-toggle');
+const mainNav = $('#main-nav');
+function setNavOpen(open) {
+  mainNav.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? 'إغلاق قائمة التنقل' : 'فتح قائمة التنقل');
+}
+navToggle.addEventListener('click', () => setNavOpen(!mainNav.classList.contains('open')));
+mainNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNavOpen(false)));
+document.addEventListener('click', e => {
+  if (!e.target.closest('.header')) setNavOpen(false);
+});
+/* تمييز القسم الحالي في النافبار */
+if ('IntersectionObserver' in window) {
+  const navLinks = [...mainNav.querySelectorAll('a[href^="#"]')];
+  const byHash = Object.fromEntries(navLinks.map(a => [a.getAttribute('href').slice(1), a]));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('is-active', a === byHash[entry.target.id]));
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  Object.keys(byHash).forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+}
+/* أسهم تمرير صفوف العروض والتوصيات */
+document.querySelectorAll('[data-row-scroll]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    const [id, dir] = btn.dataset.rowScroll.split('|');
+    const row = document.getElementById(id);
+    if (row) row.scrollBy({ left: Number(dir) * row.clientWidth * 0.8, behavior: 'smooth' });
+  }));
 $('#auth-close').addEventListener('click', closeAuth);
 $('#auth-modal').addEventListener('click', e => { if (e.target.id === 'auth-modal') closeAuth(); });
 document.querySelectorAll('[data-auth-switch]').forEach(t => t.addEventListener('click', () => setAuthMode(t.dataset.authSwitch)));
@@ -1216,10 +1457,7 @@ $('#checkout-close').addEventListener('click', () => { $('#checkout-modal').hidd
 $('#checkout-modal').addEventListener('click', e => { if (e.target.id === 'checkout-modal') $('#checkout-modal').hidden = true; });
 $('#checkout-form').addEventListener('submit', submitCheckout);
 $('#checkout-track-btn').addEventListener('click', () => {
-  $('#checkout-modal').hidden = true;
-  $('#order-code').value = $('#checkout-order-code').textContent;
-  $('#track-order').scrollIntoView({ behavior: 'smooth' });
-  trackOrder(new Event('submit'));
+  goToTracking(lastOrderCode || $('#checkout-order-code').textContent);
 });
 $('#order-track-form').addEventListener('submit', trackOrder);
 
@@ -1241,3 +1479,31 @@ if (lastTicket?.ticket) showTicket(lastTicket.ticket, lastTicket.status);
 if (appliedCoupon) $('#coupon-input').value = appliedCoupon;
 setupVoice();
 loadProducts();
+
+/* رجوع من Google OAuth: تحديث حالة الحساب ورسالة واضحة */
+(async () => {
+  const params = new URLSearchParams(window.location.search);
+  const authError = params.get('auth_error');
+  const googleOk = params.get('google') === 'success';
+  if (!authError && !googleOk) return;
+  history.replaceState(null, '', window.location.pathname + window.location.hash);
+  if (authError) {
+    openAuth();
+    const box = $('#google-error');
+    if (box) { box.textContent = authError; box.hidden = false; }
+    toast(authError);
+    return;
+  }
+  try {
+    const res = await fetch('Software/auth.php?action=me');
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.ok) {
+      currentUser = data.user;
+      saveJSON('madmoon_user', currentUser);
+      renderAccount();
+      toast(`أهلًا بيك يا ${currentUser.name.split(' ')[0]}، دخلت بحساب Google بنجاح`);
+    } else {
+      toast('تم الدخول بـGoogle، حدّث الصفحة لو اسمك ما ظهرش');
+    }
+  } catch { toast('تم الدخول بـGoogle، حدّث الصفحة لو اسمك ما ظهرش'); }
+})();

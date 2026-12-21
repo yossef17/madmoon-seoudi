@@ -76,10 +76,76 @@ function catalogue()
     ];
 }
 
+/* كتالوج حقيقي من قاعدة البيانات لو متاحة (سعر ومخزون ووصف فعليين) */
+function db_catalogue()
+{
+    static $cache = null;
+    if ($cache !== null) return $cache;
+    $cache = [];
+    $configFile = __DIR__ . '/config/config.php';
+    if (!file_exists($configFile)) return $cache;
+    // config.php بيعرّف $conn و$db_error في النطاق الحالي
+    include $configFile;
+    if (empty($conn)) return $cache;
+    $result = @mysqli_query($conn,
+        "SELECT id, name, price, old_price, category, unit, emoji, description, stock
+         FROM product WHERE id > 6 ORDER BY id ASC");
+    if (!$result) return $cache;
+    $fallbackKeywords = [];
+    foreach (catalogue() as $item) $fallbackKeywords[$item['id']] = $item['keywords'];
+    while ($row = mysqli_fetch_assoc($result)) {
+        $id = (int) $row['id'];
+        $cache[] = [
+            'id' => $id,
+            'name' => $row['name'],
+            'price' => (float) $row['price'],
+            'old_price' => (float) ($row['old_price'] ?? 0),
+            'category' => $row['category'] ?? '',
+            'unit' => $row['unit'] ?? '',
+            'emoji' => $row['emoji'] ?? '🛒',
+            'description' => $row['description'] ?? '',
+            'stock' => isset($row['stock']) ? (int) $row['stock'] : null,
+            'keywords' => $fallbackKeywords[$id] ?? [$row['name']],
+        ];
+    }
+    return $cache;
+}
+
+function live_catalogue()
+{
+    $db = db_catalogue();
+    return $db ?: catalogue();
+}
+
+function order_context($message)
+{
+    if (!preg_match('/ORD-[A-Z0-9]{4,}/i', $message, $m)) return null;
+    $code = strtoupper($m[0]);
+    $configFile = __DIR__ . '/config/config.php';
+    if (!file_exists($configFile)) return ['code' => $code, 'found' => false];
+    include $configFile;
+    if (empty($conn)) return ['code' => $code, 'found' => false];
+    $stmt = @mysqli_prepare($conn,
+        "SELECT order_code, status, total FROM orders WHERE order_code = ? LIMIT 1");
+    if (!$stmt) return ['code' => $code, 'found' => false];
+    mysqli_stmt_bind_param($stmt, "s", $code);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $row = $result ? mysqli_fetch_assoc($result) : null;
+    mysqli_stmt_close($stmt);
+    if (!$row) return ['code' => $code, 'found' => false];
+    $statusAr = ['received' => 'تم الاستلام', 'preparing' => 'قيد التجهيز',
+                 'out_for_delivery' => 'خرج للتوصيل', 'delivered' => 'تم التوصيل',
+                 'cancelled' => 'ملغي'];
+    return ['code' => $code, 'found' => true,
+            'status' => $statusAr[$row['status']] ?? $row['status'],
+            'total' => (float) $row['total']];
+}
+
 function find_by_keywords($text, $limit = 4)
 {
     $found = [];
-    foreach (catalogue() as $product) {
+    foreach (live_catalogue() as $product) {
         foreach ($product['keywords'] as $keyword) {
             if (mb_strpos($text, $keyword) !== false) {
                 $found[] = ['id' => $product['id'], 'name' => $product['name'],
@@ -95,7 +161,7 @@ function find_by_keywords($text, $limit = 4)
 function pick_by_ids($ids)
 {
     $out = [];
-    foreach (catalogue() as $product) {
+    foreach (live_catalogue() as $product) {
         if (in_array($product['id'], $ids, true)) {
             $out[] = ['id' => $product['id'], 'name' => $product['name'],
                       'price' => $product['price'], 'emoji' => $product['emoji']];
@@ -115,6 +181,44 @@ function total_of($products)
 function local_reply($message)
 {
     $text = mb_strtolower($message);
+
+    $order = order_context($message);
+    if ($order) {
+        if ($order['found']) {
+            return ['reply' => "طلبك {$order['code']} حالته دلوقتي: {$order['status']}، وإجماليه {$order['total']} ج.م دفع عند الاستلام. تقدر تتابع مراحله من قسم «تتبع طلبك» في الصفحة.",
+                    'products' => []];
+        }
+        return ['reply' => "مش لاقي طلب بالكود {$order['code']} في النظام. اتأكد من الكود زي ما وصلك بعد تأكيد الشراء، أو تابع من قسم «تتبع طلبك».",
+                'products' => []];
+    }
+
+    $mentioned = find_by_keywords($text, 1);
+    if ($mentioned && preg_match('/سعر|بكام|تمن|كام/u', $text)) {
+        $p = $mentioned[0];
+        $stockText = isset($p['stock']) && $p['stock'] !== null
+            ? ($p['stock'] > 20 ? 'ومتوفر في المخزون' : "وباقي منه {$p['stock']} بس") : '';
+        return ['reply' => "{$p['name']} سعره {$p['price']} ج.م {$stockText}.", 'products' => $mentioned];
+    }
+    if ($mentioned && preg_match('/مخزون|متوفر|موجود|خلص/u', $text)) {
+        $p = $mentioned[0];
+        $reply = isset($p['stock']) && $p['stock'] !== null
+            ? ($p['stock'] > 0
+                ? "أيوه، {$p['name']} متوفر دلوقتي" . ($p['stock'] <= 20 ? " بس باقي {$p['stock']} بس" : '') . " وسعره {$p['price']} ج.م."
+                : "{$p['name']} خلص من المخزون حاليًا، وهنوفره قريب.")
+            : "{$p['name']} موجود في كتالوجنا بسعره {$p['price']} ج.م، والمخزون اللحظي بيبان على كارت المنتج في الموقع.";
+        return ['reply' => $reply, 'products' => $mentioned];
+    }
+    if (preg_match('/توصيل|شحن|بيوصل/u', $text)) {
+        return ['reply' => 'التوصيل مجاني للطلبات اللي فوق 300 ج.م بعد الخصم، وغير كده رسوم التوصيل 25 ج.م، والدفع عند الاستلام. بنوصل يوميًا من 8 صباحًا لحد 12 منتصف الليل.',
+                'products' => []];
+    }
+    if (preg_match('/كوبون|نقاط|ولاء/u', $text)) {
+        return ['reply' => 'عندك كوبون MADMOON10 بيديك خصم 10% في السلة، ونقاط الولاء بتتحسب نقطة لكل 10 ج.م في طلبك وبتتسجل مع كل طلب.',
+                'products' => []];
+    }
+    if (preg_match('/شكرا|تسلم/u', $text)) {
+        return ['reply' => 'العفو، ده واجبنا في مضمون. لو محتاج أي حاجة تانية في طلباتك أنا موجود.', 'products' => []];
+    }
 
     if (mb_strpos($text, 'بشاميل') !== false || mb_strpos($text, 'مكرونة') !== false) {
         $items = pick_by_ids([121, 101, 122, 123, 103, 109]);
@@ -182,7 +286,7 @@ function local_reply($message)
     }
 
     return [
-        'reply' => "أقدر أساعدك في مقادير وصفة زي المكرونة بالبشاميل، أو ترتيب طلبات على قد ميزانية، أو البحث عن منتج، أو الإبلاغ عن مشكلة. جرّب تكتب طلبك بصيغة تانية أو اختار من الاقتراحات 👇",
+        'reply' => "الطلب ده مش واضح عندي في كتالوج مضمون الحالي، ومش هخترع معلومة مش عندي. أقدر أساعدك في مقادير وصفة، ترتيب طلبات على قد ميزانية، سعر ومخزون منتج، حالة طلب بكوده، عروض وكوبونات، أو الإبلاغ عن مشكلة. جرّب صيغة تانية أو اختار من الاقتراحات 👇",
         'products' => [],
     ];
 }
@@ -191,13 +295,25 @@ function local_reply($message)
 function gemini_reply($message, $apiKey, $model)
 {
     $catalogueText = '';
-    foreach (catalogue() as $p) {
-        $catalogueText .= "- {$p['name']} ({$p['price']} ج.م)\n";
+    foreach (live_catalogue() as $p) {
+        $stock = isset($p['stock']) && $p['stock'] !== null ? "، المخزون {$p['stock']}" : '';
+        $unit = !empty($p['unit']) ? " ({$p['unit']})" : '';
+        $catalogueText .= "- {$p['name']}{$unit}: {$p['price']} ج.م{$stock}\n";
     }
-    $prompt = "أنت مساعد تسوق ذكي في متجر سعودي «مضمون» في مصر. رد بالعربية المصرية البسيطة وباختصار وود.\n"
-            . "ساعد العميل في اختيار منتجات من القائمة دي فقط، واذكر أسماء المنتجات زي ما هي بالظبط لما تقترحها:\n"
+    $order = order_context($message);
+    $orderText = '';
+    if ($order) {
+        $orderText = $order['found']
+            ? "\nبيانات طلب العميل من النظام: الكود {$order['code']}، الحالة {$order['status']}، الإجمالي {$order['total']} ج.م. جاوب بناءً عليها بس.\n"
+            : "\nالعميل ذكر كود طلب {$order['code']} وهو غير موجود في النظام، قوله يتأكد من الكود.\n";
+    }
+    $prompt = "أنت مساعد تسوق ذكي في متجر سعودي «مضمون» في مصر. رد بالعربية الطبيعية البسيطة وباختصار وود، وافهم اختلاف صياغة الأسئلة.\n"
+            . "بيانات المنتجات الحقيقية الحالية (الاسم والوزن والسعر والمخزون):\n"
             . $catalogueText
-            . "\nلو العميل بيشتكي من مشكلة في منتج، وجهه لمركز التقارير في الصفحة لعمل تقرير برقم تذكرة.\n"
+            . "قواعد: لا تخترع منتجات أو أسعار أو مخزون غير اللي فوق. لو سأل عن منتج مش موجود قوله إنه غير متوفر حاليًا وهيتوفر قريب واقترح بديلًا من القائمة. اذكر أسماء المنتجات زي ما هي بالظبط لما تقترحها.\n"
+            . "معلومات المتجر: التوصيل مجاني فوق 300 ج.م بعد الخصم وإلا 25 ج.م، الدفع عند الاستلام، كوبون MADMOON10 خصم 10%، نقاط ولاء نقطة لكل 10 ج.م، العمل يوميًا 8 صباحًا–12 منتصف الليل، الخط الساخن 19380.\n"
+            . $orderText
+            . "لو العميل بيشتكي من مشكلة في منتج، وجهه لمركز التقارير في الصفحة لعمل تقرير برقم تذكرة. الأسئلة العامة المناسبة جاوبها باختصار وارجع لربطها بالتسوق.\n"
             . "رسالة العميل: " . $message;
 
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/'

@@ -46,12 +46,32 @@ shopping assistant.
 
 > غيّر كلمات المرور دي قبل أي استخدام حقيقي.
 
-## تفعيل Gemini الحقيقي | Enabling Real Gemini (Optional)
+## إعداد المفاتيح المحلية | Local Keys Setup (Gemini + Google)
 
-1. انسخ `Software/config/config.local.example.php` باسم `config.local.php` في نفس الفولدر.
-2. حط مفتاح Gemini بتاعك في `gemini_api_key`.
-3. الملف ده موجود في `.gitignore` ومش بيترفع على GitHub أبدًا.
-4. من غير مفتاح، المساعد بيشتغل بالوضع التجريبي المحلي وبيرد على الوصفات والميزانيات والبحث والتقارير.
+كل المفاتيح بتتحط في ملف واحد محلي مش بيترفع على GitHub أبدًا:
+
+1. انسخ `Software/config/config.local.example.php` باسم `config.local.php` في نفس الفولدر (`Software/config/`).
+2. افتح `config.local.php` واملأ القيم اللي تحت، واحفظ.
+
+### Gemini (مساعد التسوق الذكي)
+
+1. ادخل https://aistudio.google.com/apikey وسجّل بحساب Google.
+2. دوس **Create API key** وانسخ المفتاح.
+3. الصقه في `gemini_api_key` جوه `config.local.php`.
+4. من غير مفتاح، المساعد بيشتغل بالوضع المحلي الذكي (وصفات، ميزانية، سعر ومخزون من الداتابيز، حالة طلب بالكود، عروض وتقارير). بالمفتاح بيرد Gemini بسياق الكتالوج الحقيقي.
+
+### تسجيل الدخول بـGoogle (OAuth)
+
+1. ادخل https://console.cloud.google.com واعمل مشروع جديد (أو اختر مشروع موجود).
+2. من **APIs & Services ← OAuth consent screen**: اختر External، واملأ اسم التطبيق وبريدك، واحفظ. وضيف بريدك في **Test users** لو التطبيق لسه في وضع Testing.
+3. من **APIs & Services ← Credentials ← Create Credentials ← OAuth client ID** اختر **Web application**.
+4. في **Authorized redirect URIs** ضيف بالحرف:
+   `http://localhost/madmoon-seoudi/Software/google_auth.php`
+5. انسخ **Client ID** و**Client Secret** وحطهم في `google_client_id` و`google_client_secret` جوه `config.local.php`، واتأكد إن `google_redirect_uri` نفس الرابط اللي فوق بالحرف.
+6. جرّب من الموقع: تسجيل الدخول ← **الدخول باستخدام Google**. أول مرة هيتعمل حسابك تلقائيًا أو هيتربط بحسابك لو بريدك مسجل قبل كده.
+7. لو الإعدادات ناقصة أو غلط، الموقع هيعرض رسالة واضحة بالمشكلة بدل ما يدّعي نجاح الدخول.
+
+> ⚠️ ما تحطش أي مفتاح أو Secret في الكود أو على GitHub. مكانه الوحيد `config.local.php` المحلي.
 
 ## هيكل المشروع | Project Structure
 
@@ -64,11 +84,12 @@ Software/
   router.php                API المنتجات والبروفايل (JSON)
   report.php                إنشاء التقارير والاستعلام عن التذاكر
   auth.php                  التسجيل والدخول والخروج
-  ai_chat.php               مساعد التسوق الذكي (Gemini + وضع تجريبي)
+  ai_chat.php               مساعد التسوق الذكي (Gemini + وضع محلي)
+  google_auth.php           تسجيل الدخول بـGoogle (OAuth 2.0)
   orders.php                إنشاء الطلبات وتتبعها وطلبات المستخدم
   admins/admin_dashboard.php  لوحة تحكم الأدمن
   config/config.php         إعدادات الاتصال بقاعدة البيانات
-  config/config.local.example.php  مثال إعدادات مفتاح Gemini
+  config/config.local.example.php  مثال إعدادات مفاتيح Gemini وGoogle
   src/functions.php         دوال قاعدة البيانات (prepared statements)
   uploads/                  صور أدلة التقارير (محمية من تنفيذ السكريبتات)
 assets/                     الشعارات والأيقونات

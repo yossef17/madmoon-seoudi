@@ -264,3 +264,7 @@ UPDATE product SET description = 'كلور مركز للتعقيم وإزالة 
 UPDATE product SET description = 'مطهر أرضيات برائحة منعشة ونظافة تدوم.', stock = 62, image_url = 'https://celadonroad.com/cdn/shop/products/008-008.Main_800x.jpg?v=1527368456' WHERE id = 158 AND description = '';
 UPDATE product SET description = 'شامبو لطيف للاستخدام اليومي وشعر ناعم.', stock = 40, image_url = 'https://i.etsystatic.com/28625052/r/il/a4cb99/4678316973/il_fullxfull.4678316973_kr1h.jpg' WHERE id = 159 AND description = '';
 UPDATE product SET description = 'معجون أسنان بحماية من التسوس ونفس منعش.', stock = 78, image_url = 'https://www.boom-packing.com/wp-content/uploads/2026/12/boom-toothpaste-tube-packaging-20261215.jpg' WHERE id = 160 AND description = '';
+
+-- ===== v5: تسجيل الدخول بـGoogle =====
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(64) NULL;
+ALTER TABLE users ADD UNIQUE INDEX IF NOT EXISTS uq_users_google_id (google_id);

@@ -20,6 +20,7 @@ if (!$conn) {
 @mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'customer'");
 @mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP");
 @mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20) NULL");
+@mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(64) NULL");
 
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) {
