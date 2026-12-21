@@ -35,7 +35,71 @@ const FALLBACK_PRODUCTS = [
   { id: 122, name: 'دقيق أبيض فاخر', price: 46, oldPrice: 0, category: 'bakery', unit: '1 كجم', emoji: '🌾', rating: 4.6, image: 'https://static.vecteezy.com/system/resources/thumbnails/022/724/176/small/soft-focus-flour-in-bags-ears-of-wheat-barley-cooking-bread-and-cookies-arranged-on-a-wooden-tabletop-in-a-rustic-kitchen-top-view-photo.jpg' },
   { id: 123, name: 'سمن بلدي', price: 310, oldPrice: 350, category: 'dairy', unit: '900 جم', emoji: '🧈', rating: 4.9, image: 'https://static.vecteezy.com/system/resources/thumbnails/073/037/367/small/a-jar-of-ghee-with-a-spoon-on-a-wooden-block-with-kitchen-background-photo.jpg' },
   { id: 124, name: 'أرز مصري فاخر', price: 124, oldPrice: 149, category: 'produce', unit: '5 كجم', emoji: '🍚', rating: 4.8, image: 'https://static.vecteezy.com/system/resources/thumbnails/045/761/493/small/rice-in-bowl-photo.jpg' },
+  { id: 125, name: 'جبنة رومي معتقة', price: 95, oldPrice: 110, category: 'dairy', unit: '250 جم', emoji: '🧀', rating: 4.8, stock: 40, description: 'جبنة رومي معتقة بطعم غني، مناسبة للسندويتشات والمكرونة.', image: 'https://cdn.shopify.com/s/files/1/0041/9450/0726/products/Slate-Products9_513x613_crop_center@2x.jpg?v=1539845799' },
+  { id: 126, name: 'جبنة موزاريلا مبشورة', price: 78, oldPrice: 92, category: 'dairy', unit: '200 جم', emoji: '🧀', rating: 4.7, stock: 55, description: 'موزاريلا مبشورة جاهزة للبيتزا والمكرونة بالبشاميل.', image: 'https://cheese-store.com/media/posts/397/mozzarella.jpg' },
+  { id: 127, name: 'لبن رايب', price: 38, oldPrice: 0, category: 'dairy', unit: '1 لتر', emoji: '🥛', rating: 4.6, stock: 70, description: 'لبن رايب خفيف ومنعش، مناسب للفطار والعشا.', image: 'https://cooksfarmdairy.com/DesktopModules/Revindex.Dnn.RevindexStorefront/Portals/12/Gallery/9f1b4920-8731-4a8d-bd86-7398d5996eff.jpg' },
+  { id: 128, name: 'كريمة طبخ', price: 64, oldPrice: 75, category: 'dairy', unit: '500 مل', emoji: '🍶', rating: 4.7, stock: 45, description: 'كريمة طبخ غنية للصوصات والشوربات والمكرونات.', image: 'https://www.elle-et-vire.com/uploads/cache/400x400/uploads/recip/product/142/62f374b48707a_00000030002432-a1l1-se04368c.png' },
+  { id: 129, name: 'زبدة بلدي', price: 165, oldPrice: 190, category: 'dairy', unit: '400 جم', emoji: '🧈', rating: 4.9, stock: 30, description: 'زبدة بلدي طبيعية بطعم أصيل للحلويات والطبخ.', image: 'https://themepanthers.com/wp/nest/d3/wp-content/uploads/2022/11/pro-butter-2.jpg' },
+  { id: 130, name: 'بيض بلدي', price: 52, oldPrice: 60, category: 'dairy', unit: '15 بيضة', emoji: '🥚', rating: 4.8, stock: 80, description: 'بيض بلدي طازج مختار بعناية من مزارع موثوقة.', image: 'https://static.vecteezy.com/system/resources/thumbnails/022/091/521/small/eggs-in-cardboard-egg-traysuse-free-photo.jpg' },
+  { id: 131, name: 'عيش فينو', price: 30, oldPrice: 36, category: 'bakery', unit: '10 قطع', emoji: '🥖', rating: 4.6, stock: 90, description: 'عيش فينو طري للسندويتشات، يخبز يوميًا.', image: 'https://static.vecteezy.com/system/resources/thumbnails/060/377/540/small/freshly-baked-artisanal-bread-rolls-arranged-neatly-on-wooden-rack-showcasing-their-golden-crust-and-soft-texture-in-warm-bakery-setting-free-photo.jpg' },
+  { id: 132, name: 'توست أبيض', price: 28, oldPrice: 0, category: 'bakery', unit: '500 جم', emoji: '🍞', rating: 4.5, stock: 65, description: 'توست أبيض طري مناسب للفطار والسندويتشات.', image: 'https://static.vecteezy.com/system/resources/previews/060/847/337/non_2x/sliced-loaf-of-artisan-bread-on-rustic-wooden-surface-close-up-view-free-photo.jpg' },
+  { id: 133, name: 'باتيه بالجبنة', price: 42, oldPrice: 50, category: 'bakery', unit: '4 قطع', emoji: '🥐', rating: 4.6, stock: 50, description: 'باتيه هش محشو جبنة، مناسب للفطار السريع.', image: 'https://static.vecteezy.com/system/resources/thumbnails/048/799/247/small/freshly-baked-puff-pastry-filled-with-melted-cheese-on-rustic-wooden-table-photo.jpg' },
+  { id: 134, name: 'كيك فانيليا', price: 75, oldPrice: 90, category: 'bakery', unit: '600 جم', emoji: '🍰', rating: 4.7, stock: 25, description: 'كيك فانيليا طري للضيافة والمناسبات العائلية.', image: 'https://static.vecteezy.com/system/resources/thumbnails/069/067/758/small/delicious-slice-of-vanilla-layer-cake-with-creamy-frosting-on-a-white-plate-photo.jpg' },
+  { id: 135, name: 'بسكويت شاي', price: 36, oldPrice: 42, category: 'bakery', unit: '400 جم', emoji: '🍪', rating: 4.5, stock: 75, description: 'بسكويت مقرمش خفيف، رفيق الشاي والقهوة.', image: 'https://static.vecteezy.com/system/resources/thumbnails/073/266/227/small/delicious-biscuits-with-sugar-cubes-and-teapot-macro-shot-warm-lighting-tea-break-photo.jpeg' },
+  { id: 136, name: 'سكر أبيض', price: 38, oldPrice: 44, category: 'bakery', unit: '1 كجم', emoji: '🍚', rating: 4.7, stock: 120, description: 'سكر أبيض نقي للتحلية والحلويات والمشروبات.', image: 'https://static.vecteezy.com/system/resources/thumbnails/082/298/928/small/ceramic-bowl-with-white-sugar-professional-composition-layout-photo.jpg' },
+  { id: 137, name: 'لحم مفروم بلدي', price: 230, oldPrice: 265, category: 'meat', unit: '500 جم', emoji: '🥩', rating: 4.8, stock: 35, description: 'لحم مفروم طازج بنسبة دهون متوازنة للكفتة والحواوشي.', image: 'https://static.vecteezy.com/system/resources/thumbnails/037/985/489/small/raw-minced-beef-uncooked-meat-photo.jpg' },
+  { id: 138, name: 'دجاجة كاملة طازجة', price: 168, oldPrice: 195, category: 'meat', unit: '1.2 كجم', emoji: '🍗', rating: 4.7, stock: 40, description: 'دجاجة كاملة طازجة جاهزة للشوي أو السلق.', image: 'https://static.vecteezy.com/system/resources/thumbnails/072/200/450/small/a-large-raw-chicken-sitting-on-a-black-plate-photo.jpg' },
+  { id: 139, name: 'أوراك دجاج', price: 145, oldPrice: 170, category: 'meat', unit: '1 كجم', emoji: '🍗', rating: 4.6, stock: 48, description: 'أوراك دجاج طازجة مناسبة للصواني والشوي.', image: 'https://static.vecteezy.com/system/resources/thumbnails/029/379/348/small/fresh-raw-chicken-thigh-fillets-with-salt-spices-and-herbs-photo.jpg' },
+  { id: 140, name: 'سجق بلدي', price: 175, oldPrice: 0, category: 'meat', unit: '500 جم', emoji: '🌭', rating: 4.6, stock: 32, description: 'سجق بلدي متبل بخلطة شرقية، جاهز للتحمير.', image: 'https://bromfieldsbutchers.co.uk/cdn/shop/files/Welsh-Dragon-Pork-Sausage-6-s-Bromfields-Butchers-39806085628204.webp?v=1791816604&width=450' },
+  { id: 141, name: 'كبدة بقري', price: 190, oldPrice: 220, category: 'meat', unit: '500 جم', emoji: '🥩', rating: 4.7, stock: 28, description: 'كبدة بقري طازجة، غنية بالحديد ومناسبة للتحمير السريع.', image: 'https://static.vecteezy.com/system/resources/thumbnails/032/015/204/small/sliced-raw-liver-photo.jpg' },
+  { id: 142, name: 'برجر لحم بقري', price: 210, oldPrice: 245, category: 'meat', unit: '8 قطع', emoji: '🍔', rating: 4.7, stock: 38, description: 'أقراص برجر لحم بقري جاهزة للشوي في دقائق.', image: 'https://static.vecteezy.com/system/resources/thumbnails/025/004/448/small/fresh-raw-ground-beef-burger-patty-with-salt-and-spices-photo.jpg' },
+  { id: 143, name: 'ريش ضاني', price: 520, oldPrice: 590, category: 'meat', unit: '1 كجم', emoji: '🍖', rating: 4.9, stock: 18, description: 'ريش ضاني فاخرة للشوي، مختارة بعناية.', image: 'https://static.vecteezy.com/system/resources/thumbnails/053/594/524/small/uncooked-raw-lamb-loin-chops-steaks-saddle-in-plate-with-rosemary-and-thyme-wooden-background-top-view-photo.jpg' },
+  { id: 144, name: 'خيار بلدي', price: 22, oldPrice: 28, category: 'produce', unit: '1 كجم', emoji: '🥒', rating: 4.6, stock: 110, description: 'خيار مقرمش طازج للسلطات والسندويتشات.', image: 'https://static.vecteezy.com/system/resources/thumbnails/013/177/719/small/fresh-cucumbers-on-a-cutting-board-on-the-table-dietary-organic-food-photo.jpg' },
+  { id: 145, name: 'بصل أصفر', price: 20, oldPrice: 0, category: 'produce', unit: '1 كجم', emoji: '🧅', rating: 4.5, stock: 130, description: 'بصل أصفر أساسي لكل طبخة، حبات متماسكة.', image: 'https://static.vecteezy.com/system/resources/thumbnails/071/465/598/small/yellow-onions-lying-on-rustic-wooden-surface-photo.jpg' },
+  { id: 146, name: 'ثوم بلدي', price: 55, oldPrice: 65, category: 'produce', unit: '500 جم', emoji: '🧄', rating: 4.7, stock: 60, description: 'ثوم بلدي برائحة قوية ونكهة مركزة.', image: 'https://static.vecteezy.com/system/resources/thumbnails/079/815/030/small/garlic-is-a-very-popular-ingredient-in-many-recipes-photo.jpg' },
+  { id: 147, name: 'تفاح أحمر', price: 85, oldPrice: 99, category: 'produce', unit: '1 كجم', emoji: '🍎', rating: 4.8, stock: 70, description: 'تفاح أحمر حلو ومقرمش، مناسب للأكل والعصير.', image: 'https://static.vecteezy.com/system/resources/thumbnails/070/445/810/small/fresh-red-apples-resting-on-rustic-burlap-sack-photo.jpg' },
+  { id: 148, name: 'عنب بناتي', price: 65, oldPrice: 78, category: 'produce', unit: '500 جم', emoji: '🍇', rating: 4.7, stock: 45, description: 'عنب بناتي حلو بدون بذر، يصلح للتقديم والحلويات.', image: 'https://static.vecteezy.com/system/resources/thumbnails/051/761/464/small/green-juicy-sweet-ripe-grape-bunch-photo.jpg' },
+  { id: 149, name: 'مانجو عويس', price: 95, oldPrice: 115, category: 'produce', unit: '1 كجم', emoji: '🥭', rating: 4.9, stock: 42, description: 'مانجو عويس ناضجة بطعم مركز ورائحة قوية.', image: 'https://static.vecteezy.com/system/resources/thumbnails/050/630/930/small/overhead-view-of-fresh-pile-ripe-and-juicy-sweet-mango-fruits-halves-food-summer-background-free-photo.jpg' },
+  { id: 150, name: 'ليمون بلدي', price: 30, oldPrice: 36, category: 'produce', unit: '500 جم', emoji: '🍋', rating: 4.6, stock: 85, description: 'ليمون بلدي عصيري للسلطات والمشروبات والتتبيل.', image: 'https://static.vecteezy.com/system/resources/thumbnails/031/997/411/small/juicy-lemons-with-leaves-on-a-stone-board-photo.jpg' },
+  { id: 151, name: 'جزر بلدي', price: 18, oldPrice: 0, category: 'produce', unit: '1 كجم', emoji: '🥕', rating: 4.5, stock: 95, description: 'جزر طازج حلو للطبخ والعصير والسلطات.', image: 'https://static.vecteezy.com/system/resources/thumbnails/030/633/693/small/carrots-image-hd-free-photo.jpg' },
+  { id: 152, name: 'عصير مانجو طبيعي', price: 58, oldPrice: 68, category: 'drinks', unit: '1 لتر', emoji: '🧃', rating: 4.7, stock: 58, description: 'عصير مانجو طبيعي بقوام غني وطعم الفاكهة الحقيقي.', image: 'https://imageproxy.wolt.com/menu/menu-images/697ca63a2f1d0dd87313239a/4d8c747e-6418-11f1-afd2-f67a5f9d8329_mango_lassi_5ee820ac28f776f178e5f7f8c11302a2.png_crop_focalpoint_fit_crop_fp_x_0.5_fp_y_0.5_blur_0_rect_0_0_1122_1402' },
+  { id: 153, name: 'شاي أسود فاخر', price: 72, oldPrice: 85, category: 'drinks', unit: '250 جم', emoji: '🍵', rating: 4.8, stock: 66, description: 'شاي أسود فاخر بلون غني وطعم متوازن.', image: 'https://static.vecteezy.com/system/resources/thumbnails/055/958/851/small/black-tea-with-green-leaves-on-a-dark-background-free-photo.jpeg' },
+  { id: 154, name: 'قهوة سريعة الذوبان', price: 115, oldPrice: 135, category: 'drinks', unit: '100 جم', emoji: '☕', rating: 4.6, stock: 44, description: 'قهوة سريعة الذوبان لبداية يوم نشيطة في دقيقة.', image: 'https://c02.purpledshub.com/uploads/sites/47/2018/09/GettyImages-175455351-e89b643.jpg' },
+  { id: 155, name: 'مشروب غازي كولا', price: 32, oldPrice: 38, category: 'drinks', unit: '2.25 لتر', emoji: '🥤', rating: 4.4, stock: 100, description: 'مشروب غازي منعش بحجم عائلي للعزومات.', image: 'https://static.vecteezy.com/system/resources/previews/057/834/209/non_2x/chilled-cola-bottle-with-condensation-studio-close-up-refreshing-productgraphy-beverage-appeal-free-photo.jpeg' },
+  { id: 156, name: 'لبن بالشوكولاتة', price: 48, oldPrice: 55, category: 'drinks', unit: '1 لتر', emoji: '🍫', rating: 4.7, stock: 52, description: 'لبن بالشوكولاتة محبب للأطفال والكبار.', image: 'https://static.vecteezy.com/system/resources/thumbnails/075/428/510/small/glass-bottle-filled-with-chocolate-next-to-bottle-of-milk-and-chocolate-free-photo.jpeg' },
+  { id: 157, name: 'كلور مركز', price: 28, oldPrice: 34, category: 'cleaning', unit: '1 لتر', emoji: '🧴', rating: 4.5, stock: 90, description: 'كلور مركز للتعقيم وإزالة البقع الصعبة.', image: 'https://cdn4.volusion.store/zmfja-lgudn/v/vspfiles/photos/GHS-BOT-0334-2.jpg' },
+  { id: 158, name: 'مطهر أرضيات', price: 45, oldPrice: 54, category: 'cleaning', unit: '1 لتر', emoji: '🧹', rating: 4.6, stock: 62, description: 'مطهر أرضيات برائحة منعشة ونظافة تدوم.', image: 'https://celadonroad.com/cdn/shop/products/008-008.Main_800x.jpg?v=1527368456' },
+  { id: 159, name: 'شامبو للشعر', price: 88, oldPrice: 105, category: 'cleaning', unit: '400 مل', emoji: '🧴', rating: 4.6, stock: 40, description: 'شامبو لطيف للاستخدام اليومي وشعر ناعم.', image: 'https://i.etsystatic.com/28625052/r/il/a4cb99/4678316973/il_fullxfull.4678316973_kr1h.jpg' },
+  { id: 160, name: 'معجون أسنان', price: 42, oldPrice: 50, category: 'cleaning', unit: '100 مل', emoji: '🪥', rating: 4.7, stock: 78, description: 'معجون أسنان بحماية من التسوس ونفس منعش.', image: 'https://www.boom-packing.com/wp-content/uploads/2026/12/boom-toothpaste-tube-packaging-20261215.jpg' },
 ];
+
+const PRODUCT_META = {
+  101: { description: 'لبن بلدي كامل الدسم طازج يوميًا، غني بالكالسيوم ومناسب للشرب والطبخ.', stock: 80 },
+  102: { description: 'بيض أحمر مختار بعناية، حجم موحد وصلاحية مضمونة.', stock: 90 },
+  103: { description: 'جبنة قريش خفيفة وصحية، مناسبة للفطار والدايت.', stock: 60 },
+  104: { description: 'زبادي بلدي بقوام كريمي وطعم طبيعي.', stock: 75 },
+  105: { description: 'عيش بلدي يخبز يوميًا بقمح كامل وطعم أصيل.', stock: 100 },
+  106: { description: 'كرواسون هش بالزبدة، مناسب للفطار مع القهوة.', stock: 45 },
+  107: { description: 'بقسماط مقرمش بالسمسم للشاي والجبنة.', stock: 55 },
+  108: { description: 'لحم بقري بلدي طازج مختار للطبخ والشوي.', stock: 30 },
+  109: { description: 'صدور دجاج طازجة قليلة الدهون وغنية بالبروتين.', stock: 50 },
+  110: { description: 'كفتة متبلة جاهزة للشوي على الفحم أو الفرن.', stock: 36 },
+  111: { description: 'طماطم بلدي ناضجة للسلطات والطبخ اليومي.', stock: 120 },
+  112: { description: 'بطاطس تحمير مقرمشة من بره وطرية من جوه.', stock: 110 },
+  113: { description: 'برتقال بصرة حلو وعصيري غني بفيتامين سي.', stock: 85 },
+  114: { description: 'موز بلدي ناضج وحلو، طاقة سريعة وصحية.', stock: 70 },
+  115: { description: 'عصير برتقال طبيعي بدون إضافات صناعية.', stock: 58 },
+  116: { description: 'مياه معدنية نقية بحجم عائلي اقتصادي.', stock: 95 },
+  117: { description: 'قهوة عربي مطحونة طازجة برائحة غنية.', stock: 40 },
+  118: { description: 'مسحوق غسيل قوي على البقع ولطيف على الألوان.', stock: 48 },
+  119: { description: 'صابون سائل يزيل الدهون بسهولة ورائحة ليمون.', stock: 72 },
+  120: { description: 'مناديل ورقية ناعمة وقوية للاستخدام اليومي.', stock: 88 },
+  121: { description: 'مكرونة قلم إيطالية القوام للبشاميل والصوصات.', stock: 92 },
+  122: { description: 'دقيق أبيض فاخر للخبز والحلويات والمعجنات.', stock: 84 },
+  123: { description: 'سمن بلدي أصيل لطعم غني في الطبخ والحلويات.', stock: 26 },
+  124: { description: 'أرز مصري فاخر حبة متماسكة للطبخ اليومي.', stock: 64 },
+};
+FALLBACK_PRODUCTS.forEach(p => Object.assign(p, PRODUCT_META[p.id] || {}));
 
 const CATEGORY_NAME = Object.fromEntries(CATEGORIES.map(c => [c.id, c.name]));
 
@@ -47,6 +111,15 @@ let showFavouritesOnly = false;
 let cart = loadJSON('madmoon_cart', {});       // {productId: qty}
 let favourites = loadJSON('madmoon_favs', []); // [productId]
 let currentUser = loadJSON('madmoon_user', null);
+let sortMode = 'featured';
+let visibleCount = 16;
+let compareIds = loadJSON('madmoon_compare', []);
+let shoppingLists = loadJSON('madmoon_lists', []);
+let appliedCoupon = loadJSON('madmoon_coupon', '');
+let recentlyViewed = loadJSON('madmoon_recent', []);
+let lastCategory = loadJSON('madmoon_last_category', '');
+let budgetPlan = [];
+let loyaltyPoints = loadJSON('madmoon_points', 0);
 
 const $ = sel => document.querySelector(sel);
 const money = n => `${Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م`;
@@ -75,7 +148,7 @@ async function loadProducts() {
     const data = await res.json();
     const list = Array.isArray(data) ? data : data.products;
     if (Array.isArray(list) && list.length >= 6) {
-      products = list.map(p => ({
+      products = list.filter(p => Number(p.id) > 6).map(p => ({
         id: p.id,
         name: p.name,
         price: Number(p.price) || 0,
@@ -85,6 +158,8 @@ async function loadProducts() {
         emoji: p.emoji || '🛒',
         image: p.image_url || p.image || (FALLBACK_PRODUCTS.find(f => String(f.id) === String(p.id))?.image || ''),
         rating: Number(p.rating) || 4.7,
+        description: p.description || (FALLBACK_PRODUCTS.find(f => String(f.id) === String(p.id))?.description || ''),
+        stock: Number(p.stock ?? FALLBACK_PRODUCTS.find(f => String(f.id) === String(p.id))?.stock ?? 50),
       }));
     }
   } catch {
@@ -110,7 +185,7 @@ function productCard(p) {
   const isFav = favourites.includes(p.id) || favourites.includes(String(p.id));
   return `
   <article class="product-card">
-    <div class="product-visual">
+    <div class="product-visual" data-quick="${p.id}" title="عرض سريع">
       ${productImage(p, 'product-img')}
       <span class="trust-badge">${ICONS.shield} مضمون</span>
       ${discount ? `<span class="discount-badge">خصم ${discount}%</span>` : ''}
@@ -120,12 +195,18 @@ function productCard(p) {
       <span class="product-cat">${CATEGORY_NAME[p.category] || ''}</span>
       <h3 class="product-name">${escapeHTML(p.name)}</h3>
       <span class="product-unit">${escapeHTML(p.unit || '')}</span>
+      <p class="product-desc">${escapeHTML(p.description || '')}</p>
+      ${p.stock <= 20 ? `<span class="stock-note low">باقي ${p.stock} بس — الحق قبل ما يخلص</span>` : `<span class="stock-note">متوفر في المخزون</span>`}
       <span class="product-rating">${ICONS.star} ${p.rating} <span class="rating-note">جودة مضمونة</span></span>
       <div class="price-row">
         <span class="price">${money(p.price)}</span>
         ${p.oldPrice > p.price ? `<span class="old-price">${money(p.oldPrice)}</span>` : ''}
       </div>
-      <button class="add-btn" type="button" data-add="${p.id}">${ICONS.cart} أضف للسلة</button>
+      <div class="product-actions">
+        <button class="add-btn" type="button" data-add="${p.id}">${ICONS.cart} أضف للسلة</button>
+        <button class="mini-btn ${compareIds.some(c => String(c) === String(p.id)) ? 'is-on' : ''}" type="button" data-compare="${p.id}" title="قارن المنتج">قارن</button>
+        <button class="mini-btn" type="button" data-list-add="${p.id}" title="أضف لقائمة التسوق">+ قائمتي</button>
+      </div>
     </div>
   </article>`;
 }
@@ -149,17 +230,25 @@ function renderChips() {
 }
 
 function filteredProducts() {
-  return products.filter(p => {
+  const list = products.filter(p => {
     if (showFavouritesOnly && !favourites.some(f => String(f) === String(p.id))) return false;
     if (!showFavouritesOnly && activeCategory !== 'all' && p.category !== activeCategory) return false;
-    if (searchTerm && !`${p.name} ${CATEGORY_NAME[p.category] || ''}`.includes(searchTerm)) return false;
+    if (searchTerm && !`${p.name} ${p.description || ''} ${CATEGORY_NAME[p.category] || ''}`.includes(searchTerm)) return false;
     return true;
   });
+  const discountOf = p => p.oldPrice > p.price ? 1 - p.price / p.oldPrice : 0;
+  if (sortMode === 'price-asc') list.sort((x, y) => x.price - y.price);
+  else if (sortMode === 'price-desc') list.sort((x, y) => y.price - x.price);
+  else if (sortMode === 'rating') list.sort((x, y) => y.rating - x.rating);
+  else if (sortMode === 'discount') list.sort((x, y) => discountOf(y) - discountOf(x));
+  return list;
 }
 
 function renderProducts() {
   const list = filteredProducts();
-  $('#products-grid').innerHTML = list.map(productCard).join('');
+  $('#products-grid').innerHTML = list.slice(0, visibleCount).map(productCard).join('');
+  $('#load-more-btn').hidden = list.length <= visibleCount;
+  $('#load-more-btn').textContent = `عرض المزيد (${list.length - visibleCount} منتج باقي)`;
   $('#empty-msg').hidden = list.length > 0;
   $('#shop-subtitle').textContent = showFavouritesOnly
     ? 'منتجاتك المفضلة المحفوظة'
@@ -205,11 +294,16 @@ function renderCart() {
       </div>`;
     }).join('');
   }
-  const subtotal = entries.reduce((s, [id, q]) => s + (byId(id)?.price || 0) * q, 0);
-  const delivery = subtotal === 0 ? 0 : (subtotal >= 300 ? 0 : 25);
-  $('#cart-subtotal').textContent = money(subtotal);
-  $('#cart-delivery').textContent = delivery === 0 && subtotal > 0 ? 'مجاني' : money(delivery);
-  $('#cart-total').textContent = money(subtotal + delivery);
+  const t = cartTotals();
+  $('#cart-subtotal').textContent = money(t.subtotal);
+  $('#cart-delivery').textContent = t.delivery === 0 && t.subtotal > 0 ? 'مجاني' : money(t.delivery);
+  $('#cart-total').textContent = money(t.total);
+  $('#cart-savings-line').hidden = t.savings <= 0;
+  $('#cart-savings').textContent = money(t.savings);
+  $('#points-line').textContent = t.subtotal > 0
+    ? `هتكسب ${Math.floor(t.total / 10)} نقطة ولاء من الطلب ده${loyaltyPoints ? ` • رصيدك الحالي ${loyaltyPoints} نقطة` : ''}`
+    : (loyaltyPoints ? `رصيد نقاط الولاء: ${loyaltyPoints} نقطة` : '');
+  renderCartSuggestions();
   renderCounts();
 }
 
@@ -217,11 +311,28 @@ function renderAccount() {
   $('#account-label').textContent = currentUser ? currentUser.name.split(' ')[0] : 'تسجيل الدخول';
 }
 
+function cartTotals() {
+  const entries = Object.entries(cart).filter(([, q]) => q > 0);
+  const subtotal = entries.reduce((s, [id, q]) => s + (byId(id)?.price || 0) * q, 0);
+  const offerSavings = entries.reduce((s, [id, q]) => {
+    const p = byId(id);
+    return s + (p && p.oldPrice > p.price ? (p.oldPrice - p.price) * q : 0);
+  }, 0);
+  const couponDiscount = appliedCoupon === 'MADMOON10' ? Math.round(subtotal * 0.10 * 100) / 100 : 0;
+  const delivery = subtotal === 0 ? 0 : ((subtotal - couponDiscount) >= 300 ? 0 : 25);
+  return { subtotal, couponDiscount, delivery, total: subtotal - couponDiscount + delivery,
+           savings: offerSavings + couponDiscount };
+}
+
 function renderAll() {
   renderCategories();
   renderChips();
   renderDeals();
   renderProducts();
+  renderRecommended();
+  renderRecently();
+  renderLists();
+  renderCompareBar();
   renderCart();
   renderAccount();
 }
@@ -232,6 +343,7 @@ function addToCart(id, qty = 1, silent = false) {
   if (cart[id] <= 0) delete cart[id];
   saveJSON('madmoon_cart', cart);
   renderCart();
+  renderRecommended();
   if (!silent) toast(`اتضافت «${byId(id)?.name || 'المنتج'}» للسلة`);
 }
 
@@ -240,7 +352,7 @@ function toggleFavourite(id) {
   if (idx >= 0) { favourites.splice(idx, 1); toast('اتشالت من المفضلة'); }
   else { favourites.push(isNaN(Number(id)) ? id : Number(id)); toast('اتضافت للمفضلة'); }
   saveJSON('madmoon_favs', favourites);
-  renderChips(); renderDeals(); renderProducts(); renderCounts();
+  renderChips(); renderDeals(); renderProducts(); renderRecommended(); renderCounts();
 }
 
 function openCart() {
@@ -339,57 +451,115 @@ async function checkStatus(event) {
 /* ============ الحساب ============ */
 let authMode = 'login';
 
+function setAuthMode(mode) {
+  authMode = mode;
+  $('#login-view').hidden = mode !== 'login';
+  $('#register-view').hidden = mode !== 'register';
+}
+
+async function loadAccountDashboard() {
+  $('#welcome-msg').textContent = `أهلًا بيك يا ${currentUser.name}`;
+  $('#account-points').textContent = `رصيد نقاط الولاء: ${loyaltyPoints} نقطة (كل 10 جنيه في طلبك = نقطة)`;
+  const favItems = favourites.map(id => byId(id)).filter(Boolean);
+  $('#account-favs').innerHTML = favItems.length
+    ? favItems.map(p => `<span class="list-chip">${escapeHTML(p.name)} — ${money(p.price)}</span>`).join('')
+    : '<span class="muted">مفيش مفضلة لسه، دوس قلب على أي منتج يعجبك.</span>';
+  const box = $('#my-orders');
+  box.innerHTML = '<p class="muted">جارٍ تحميل طلباتك…</p>';
+  try {
+    const res = await fetch('Software/orders.php?action=my_orders');
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) throw new Error(data?.error || 'server');
+    if (!data.orders.length) {
+      box.innerHTML = '<p class="muted">مفيش طلبات سابقة لسه. أول طلب ليك هيظهر هنا وتقدر تعيد طلبه بضغطة.</p>';
+      return;
+    }
+    box.innerHTML = data.orders.map(order => `
+      <div class="order-card">
+        <div class="order-card-head"><span>${escapeHTML(order.order_code)}</span>
+        <span class="status-pill">${ORDER_STATUS_AR[order.status] || order.status}</span>
+        <span>${money(order.total)}</span></div>
+        <p class="muted small">${(order.items || []).map(i => `${escapeHTML(i.name)} × ${i.qty}`).join('، ')}</p>
+        <button class="btn btn-outline-dark" type="button" data-reorder='${escapeHTML(JSON.stringify(order.items || []))}'>إعادة الطلب</button>
+        <button class="btn btn-primary" type="button" data-track-code="${escapeHTML(order.order_code)}">تتبع</button>
+      </div>`).join('');
+  } catch {
+    box.innerHTML = '<p class="muted">ما قدرناش نحمل طلباتك دلوقتي، اتأكد إن السيرفر شغال وجرّب تاني.</p>';
+  }
+}
+
 function openAuth() {
   $('#auth-modal').hidden = false;
   const logged = !!currentUser;
-  $('#auth-form').hidden = logged;
-  document.querySelector('.auth-tabs').hidden = logged;
+  $('#auth-views').hidden = logged;
   $('#auth-logged').hidden = !logged;
-  if (logged) $('#welcome-msg').textContent = `أهلًا بيك يا ${currentUser.name}\nطلباتك وتقاريرك محفوظة في حسابك.`;
+  if (logged) loadAccountDashboard();
+  else setAuthMode(authMode);
 }
 function closeAuth() { $('#auth-modal').hidden = true; }
 
-function setAuthMode(mode) {
-  authMode = mode;
-  document.querySelectorAll('[data-auth-tab]').forEach(t => t.classList.toggle('is-active', t.dataset.authTab === mode));
-  $('#auth-name-wrap').hidden = mode !== 'register';
-  $('#auth-submit').textContent = mode === 'register' ? 'إنشاء الحساب' : 'دخول';
-  $('#auth-password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+async function authRequest(payload) {
+  const res = await fetch('Software/auth.php', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.ok) throw new Error(data?.error || 'server');
+  return data.user;
 }
 
-async function submitAuth(event) {
+function authDone(user) {
+  currentUser = user;
+  saveJSON('madmoon_user', currentUser);
+  renderAccount();
+  openAuth();
+  toast(`أهلًا بيك يا ${currentUser.name.split(' ')[0]} في مضمون`);
+}
+
+async function submitLogin(event) {
   event.preventDefault();
-  const errorBox = $('#auth-error');
-  const btn = $('#auth-submit');
+  const identifier = $('#login-identifier').value.trim();
+  const password = $('#login-password').value;
+  let ok = fieldError('login-identifier-error', identifier ? '' : 'اكتب رقم الهاتف أو البريد الإلكتروني');
+  ok = fieldError('login-password-error', password ? '' : 'اكتب كلمة المرور') && ok;
+  if (!ok) return;
+  const btn = $('#login-submit');
+  const errorBox = $('#login-error');
   errorBox.hidden = true;
   btn.disabled = true;
-  const payload = {
-    action: authMode,
-    name: $('#auth-name').value.trim(),
-    email: $('#auth-email').value.trim(),
-    password: $('#auth-password').value,
-  };
   try {
-    const res = await fetch('Software/auth.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok) throw new Error(data?.error || 'server');
-    currentUser = data.user;
-    saveJSON('madmoon_user', currentUser);
-    renderAccount();
-    closeAuth();
-    toast(`أهلًا بيك يا ${currentUser.name.split(' ')[0]} في مضمون`);
+    authDone(await authRequest({ action: 'login', email: identifier, password }));
   } catch (err) {
     errorBox.textContent = err.message && err.message !== 'server' && err.message !== 'Failed to fetch'
-      ? err.message
-      : 'ما قدرناش نكمل دلوقتي. اتأكد إن السيرفر شغال (Apache وMySQL في XAMPP) وجرّب تاني.';
+      ? err.message : 'ما قدرناش نكمل دلوقتي. اتأكد إن السيرفر شغال (Apache وMySQL في XAMPP) وجرّب تاني.';
     errorBox.hidden = false;
-  } finally {
-    btn.disabled = false;
-  }
+  } finally { btn.disabled = false; }
+}
+
+async function submitRegister(event) {
+  event.preventDefault();
+  const name = $('#register-name').value.trim();
+  const email = $('#register-email').value.trim();
+  const phone = $('#register-phone').value.trim();
+  const password = $('#register-password').value;
+  const confirm = $('#register-confirm').value;
+  let ok = fieldError('register-name-error', name.length >= 2 ? '' : 'اكتب اسمك بالكامل');
+  ok = fieldError('register-email-error', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'اكتب بريد إلكتروني صحيح') && ok;
+  ok = fieldError('register-phone-error', !phone || /^01\d{9}$/.test(phone) ? '' : 'رقم الهاتف لازم يكون 11 رقم ويبدأ بـ01') && ok;
+  ok = fieldError('register-password-error', password.length >= 6 ? '' : 'كلمة المرور لازم تكون 6 حروف على الأقل') && ok;
+  ok = fieldError('register-confirm-error', confirm === password ? '' : 'تأكيد كلمة المرور مش مطابق') && ok;
+  if (!ok) return;
+  const btn = $('#register-submit');
+  const errorBox = $('#register-error');
+  errorBox.hidden = true;
+  btn.disabled = true;
+  try {
+    authDone(await authRequest({ action: 'register', name, email, phone, password }));
+  } catch (err) {
+    errorBox.textContent = err.message && err.message !== 'server' && err.message !== 'Failed to fetch'
+      ? err.message : 'ما قدرناش نعمل الحساب دلوقتي. اتأكد إن السيرفر شغال (Apache وMySQL في XAMPP) وجرّب تاني.';
+    errorBox.hidden = false;
+  } finally { btn.disabled = false; }
 }
 
 async function logout() {
@@ -464,10 +634,9 @@ function localChatFallback(message) {
   const budgetMatch = text.match(/(\d{2,5})/);
   if (text.includes('ميزانية') || text.includes('جنيه') || budgetMatch) {
     const budget = budgetMatch ? Number(budgetMatch[1]) : 500;
-    const sorted = [...products].sort((a, b) => a.price - b.price);
-    const items = []; let total = 0;
-    for (const p of sorted) { if (total + p.price <= budget && items.length < 8) { items.push(p); total += p.price; } }
-    return { reply: `رتبت لك طلبات أساسية بحوالي ${money(total)} من ميزانية ${money(budget)}`, products: items };
+    const peopleMatch = text.match(/(\d+)\s*(أفراد|افراد|أشخاص|اشخاص|فرد)/);
+    const { plan, total } = planBudget(budget, peopleMatch ? Number(peopleMatch[1]) : 4);
+    return { reply: `رتبت لك سلة متوازنة من كل التصنيفات بحوالي ${money(total)} من ميزانية ${money(budget)}`, products: plan.map(x => x.product) };
   }
   if (text.includes('مشكلة') || text.includes('تقرير') || text.includes('بايظ') || text.includes('بلغ')) {
     return { reply: 'حقك مضمون معانا روح لمركز التقارير تحت، اكتب اسم المنتج والمشكلة وارفع صورة، وهتاخد رقم تذكرة للمتابعة فورًا.', products: [] };
@@ -498,6 +667,383 @@ async function sendChat(message) {
   }
 }
 
+/* ============ مميزات ذكية v4 ============ */
+const COMPLEMENTS = {
+  dairy: ['bakery', 'drinks'], bakery: ['dairy', 'drinks'], meat: ['produce', 'bakery'],
+  produce: ['meat', 'dairy'], drinks: ['bakery', 'dairy'], cleaning: ['cleaning'],
+};
+
+function recommendedProducts(limit = 8) {
+  const inCart = new Set(Object.keys(cart));
+  const seedCats = new Set();
+  Object.keys(cart).forEach(id => { const p = byId(id); if (p) seedCats.add(p.category); });
+  favourites.forEach(id => { const p = byId(id); if (p) seedCats.add(p.category); });
+  if (lastCategory) seedCats.add(lastCategory);
+  const wanted = new Set();
+  seedCats.forEach(c => (COMPLEMENTS[c] || []).forEach(x => wanted.add(x)));
+  const scored = products
+    .filter(p => !inCart.has(String(p.id)))
+    .map(p => {
+      let score = p.rating;
+      if (wanted.has(p.category)) score += 3;
+      if (seedCats.has(p.category)) score += 1.5;
+      if (p.oldPrice > p.price) score += 1;
+      if (favourites.some(f => String(f) === String(p.id))) score += 2;
+      return { p, score };
+    })
+    .sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map(x => x.p);
+}
+
+function renderRecommended() {
+  const row = $('#recommended-row');
+  if (!row) return;
+  row.innerHTML = recommendedProducts().map(productCard).join('');
+}
+
+function renderRecently() {
+  const items = recentlyViewed.map(id => byId(id)).filter(Boolean);
+  $('#recently').hidden = !items.length;
+  $('#recently-row').innerHTML = items.map(productCard).join('');
+}
+
+function renderCartSuggestions() {
+  const box = $('#cart-suggest');
+  if (!box) return;
+  const hasItems = Object.keys(cart).length > 0;
+  const suggestions = hasItems ? recommendedProducts(3) : [];
+  box.hidden = !suggestions.length;
+  $('#cart-suggest-items').innerHTML = suggestions.map(p => `
+    <div class="suggest-row">
+      ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
+      <span>${escapeHTML(p.name)}<br /><small>${money(p.price)}</small></span>
+      <button type="button" data-add="${p.id}">أضف</button>
+    </div>`).join('');
+}
+
+/* قائمة التسوق الذكية */
+function renderLists() {
+  const wrap = $('#lists-wrap');
+  if (!wrap) return;
+  if (!shoppingLists.length) {
+    wrap.innerHTML = '<p class="muted">مفيش قوائم لسه. أنشئ قائمة من مفضلتك أو ضيف منتجات بزر «+ قائمتي».</p>';
+    return;
+  }
+  wrap.innerHTML = shoppingLists.map((list, i) => {
+    const items = list.items.map(id => byId(id)).filter(Boolean);
+    const total = items.reduce((s, p) => s + p.price, 0);
+    return `<div class="list-card">
+      <div class="list-card-head"><strong>${escapeHTML(list.name)}</strong><span>${items.length} منتج • ${money(total)}</span></div>
+      <div class="list-items">${items.map(p => `<span class="list-chip">${escapeHTML(p.name)} <button type="button" data-list-remove="${i}|${p.id}" aria-label="حذف من القائمة">✕</button></span>`).join('') || '<span class="muted">القائمة فاضية</span>'}</div>
+      <button class="btn btn-primary" type="button" data-list-addall="${i}" ${items.length ? '' : 'disabled'}>أضف الكل للسلة</button>
+      <button class="btn btn-outline-dark" type="button" data-list-delete="${i}">حذف القائمة</button>
+    </div>`;
+  }).join('');
+}
+
+function addToSmartList(id) {
+  if (!shoppingLists.length) shoppingLists.push({ name: 'قائمتي', items: [] });
+  const list = shoppingLists[0];
+  if (!list.items.some(x => String(x) === String(id))) list.items.push(isNaN(Number(id)) ? id : Number(id));
+  saveJSON('madmoon_lists', shoppingLists);
+  renderLists();
+  toast(`اتضافت «${byId(id)?.name || 'المنتج'}» لقائمة التسوق`);
+}
+
+/* مقارنة المنتجات */
+function toggleCompare(id) {
+  const idx = compareIds.findIndex(c => String(c) === String(id));
+  if (idx >= 0) compareIds.splice(idx, 1);
+  else {
+    if (compareIds.length >= 3) { toast('تقدر تقارن 3 منتجات بالكتير، شيل واحد الأول'); return; }
+    compareIds.push(isNaN(Number(id)) ? id : Number(id));
+  }
+  saveJSON('madmoon_compare', compareIds);
+  renderCompareBar();
+  renderProducts(); renderDeals(); renderRecommended();
+}
+
+function renderCompareBar() {
+  const bar = $('#compare-bar');
+  if (!bar) return;
+  bar.hidden = compareIds.length < 2;
+  $('#compare-bar-text').textContent = `مختار ${compareIds.length} منتجات للمقارنة`;
+}
+
+function unitAmount(p) {
+  const m = String(p.unit || '').match(/([\d.]+)\s*(كجم|جم|لتر|مل|بيضة|قطع|أرغفة|علب)/);
+  if (!m) return null;
+  let amount = Number(m[1]);
+  if (m[2] === 'كجم' || m[2] === 'لتر') amount *= 1000;
+  return amount > 0 ? amount : null;
+}
+
+function openCompare() {
+  const items = compareIds.map(id => byId(id)).filter(Boolean);
+  if (items.length < 2) return;
+  const row = (label, fn) => `<tr><th>${label}</th>${items.map(p => `<td>${fn(p)}</td>`).join('')}</tr>`;
+  $('#compare-content').innerHTML = `<table class="compare-table">
+    <tr><th></th>${items.map(p => `<td>${p.image ? `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" onerror="this.remove()" />` : ''}<br /><strong>${escapeHTML(p.name)}</strong></td>`).join('')}</tr>
+    ${row('السعر', p => `<strong>${money(p.price)}</strong>${p.oldPrice > p.price ? `<br /><s>${money(p.oldPrice)}</s>` : ''}`)}
+    ${row('الوزن / الحجم', p => escapeHTML(p.unit || '—'))}
+    ${row('السعر للوحدة', p => { const a = unitAmount(p); return a ? money(Math.round(p.price / a * 100 * 100) / 100) + ' لكل 100' : '—'; })}
+    ${row('التقييم', p => `${p.rating} / 5`)}
+    ${row('الخصم', p => p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) + '%' : 'بدون خصم')}
+    ${row('المخزون', p => p.stock > 20 ? 'متوفر' : `باقي ${p.stock}`)}
+    ${row('', p => `<button class="add-btn" type="button" data-add="${p.id}">أضف للسلة</button>`)}
+  </table>`;
+  $('#compare-modal').hidden = false;
+}
+
+/* عرض سريع للمنتج */
+function trustScore(p) {
+  return Math.min(99, Math.round(88 + (p.rating - 4.4) * 18));
+}
+
+function openQuickView(id) {
+  const p = byId(id);
+  if (!p) return;
+  recentlyViewed = [p.id, ...recentlyViewed.filter(x => String(x) !== String(p.id))].slice(0, 8);
+  saveJSON('madmoon_recent', recentlyViewed);
+  lastCategory = p.category;
+  saveJSON('madmoon_last_category', lastCategory);
+  renderRecently(); renderRecommended();
+  const complements = products
+    .filter(x => String(x.id) !== String(p.id) && (COMPLEMENTS[p.category] || []).includes(x.category))
+    .sort((a, b) => b.rating - a.rating).slice(0, 3);
+  const expiryDays = { dairy: 7, bakery: 3, meat: 4, produce: 6, drinks: 60, cleaning: 365 }[p.category] || 30;
+  $('#quick-content').innerHTML = `
+    <div class="quick-grid">
+      <div>${p.image ? `<img class="quick-img" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" onerror="this.remove()" />` : `<div class="quick-img img-fallback">${p.emoji || '🛒'}</div>`}</div>
+      <div>
+        <span class="product-cat">${CATEGORY_NAME[p.category] || ''}</span>
+        <h2 class="account-h" style="margin-top:4px">${escapeHTML(p.name)}</h2>
+        <p class="muted">${escapeHTML(p.description || '')}</p>
+        <span class="product-rating">${ICONS.star} ${p.rating} <span class="rating-note">تقييم العملاء</span></span>
+        <div class="price-row"><span class="price">${money(p.price)}</span>${p.oldPrice > p.price ? `<span class="old-price">${money(p.oldPrice)}</span><span class="discount-badge" style="position:static">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}%</span>` : ''}</div>
+        <strong>درجة ثقة مضمون: ${trustScore(p)}%</strong>
+        <div class="trust-meter"><i style="width:${trustScore(p)}%"></i></div>
+        <div class="quick-meta">
+          <div><small>المصدر</small>موردون معتمدون لدى سعودي</div>
+          <div><small>الصلاحية التقريبية</small>حتى ${expiryDays} يوم من الاستلام</div>
+          <div><small>الوزن / الحجم</small>${escapeHTML(p.unit || '—')}</div>
+          <div><small>المخزون</small>${p.stock > 20 ? 'متوفر' : `باقي ${p.stock} بس`}</div>
+        </div>
+        <div class="product-actions">
+          <button class="add-btn" type="button" data-add="${p.id}">${ICONS.cart} أضف للسلة</button>
+          <button class="mini-btn" type="button" data-compare="${p.id}">قارن</button>
+          <button class="mini-btn" type="button" data-list-add="${p.id}">+ قائمتي</button>
+        </div>
+      </div>
+    </div>
+    ${complements.length ? `<h3 class="account-h">بيكمل معاه</h3><div class="deals-row">${complements.map(productCard).join('')}</div>` : ''}`;
+  $('#quick-modal').hidden = false;
+}
+
+/* مخطط الميزانية */
+function planBudget(budget, people) {
+  const perPerson = Math.max(1, people);
+  const shares = { meat: .32, dairy: .18, produce: .18, bakery: .14, drinks: .10, cleaning: .08 };
+  const plan = [];
+  let total = 0;
+  for (const [cat, share] of Object.entries(shares)) {
+    let catBudget = budget * share;
+    const candidates = products.filter(p => p.category === cat)
+      .sort((a, b) => (b.rating - a.rating) || (a.price - b.price));
+    for (const p of candidates) {
+      const qty = p.price * perPerson <= catBudget && perPerson > 2 && p.price < 60 ? Math.min(3, Math.ceil(perPerson / 2)) : 1;
+      if (p.price * qty <= catBudget && total + p.price * qty <= budget) {
+        plan.push({ product: p, qty });
+        total += p.price * qty;
+        catBudget -= p.price * qty;
+      }
+      if (catBudget < 25) break;
+    }
+  }
+  // أكمل بأرخص الأساسيات لو لسه فيه مساحة
+  const extras = [...products].sort((a, b) => a.price - b.price);
+  for (const p of extras) {
+    if (total + p.price > budget) continue;
+    if (plan.some(x => String(x.product.id) === String(p.id))) continue;
+    plan.push({ product: p, qty: 1 });
+    total += p.price;
+    if (budget - total < 20) break;
+  }
+  return { plan, total };
+}
+
+function runBudgetPlanner(event) {
+  event.preventDefault();
+  const budget = Number($('#budget-amount').value) || 0;
+  const people = Number($('#budget-people').value) || 1;
+  const { plan, total } = planBudget(budget, people);
+  budgetPlan = plan;
+  $('#budget-result').hidden = false;
+  $('#budget-summary').textContent = plan.length
+    ? `رتبنا سلة متوازنة لـ${people} أفراد بحوالي ${money(total)} من ميزانية ${money(budget)}، موزعة على اللحوم والألبان والخضار والمخبوزات والمشروبات والمنظفات.`
+    : 'الميزانية صغيرة على سلة متوازنة، جرّب تزودها شوية.';
+  $('#budget-row').innerHTML = plan.map(x => productCard(x.product)).join('');
+}
+
+/* إتمام الطلب والتتبع */
+const ORDER_STATUS_AR = {
+  received: 'تم الاستلام', preparing: 'قيد التجهيز',
+  out_for_delivery: 'خرج للتوصيل', delivered: 'تم التوصيل', cancelled: 'ملغي',
+};
+
+function fieldError(id, message) {
+  const el = document.getElementById(id);
+  if (!el) return !message;
+  el.textContent = message || '';
+  el.hidden = !message;
+  return !message;
+}
+
+function openCheckout() {
+  if (!Object.keys(cart).length) { toast('سلتك فاضية، ضيف منتجات الأول'); return; }
+  closeCart();
+  $('#checkout-form').hidden = false;
+  $('#checkout-success').hidden = true;
+  if (currentUser) {
+    $('#checkout-name').value = currentUser.name || '';
+    $('#checkout-phone').value = currentUser.phone || '';
+  }
+  const t = cartTotals();
+  $('#checkout-summary').innerHTML = `<div class="budget-summary">
+    المجموع ${money(t.subtotal)}${t.couponDiscount ? ` • خصم الكوبون -${money(t.couponDiscount)}` : ''}
+    • التوصيل ${t.delivery === 0 ? 'مجاني' : money(t.delivery)} • <strong>الإجمالي ${money(t.total)}</strong>
+    • هتكسب ${Math.floor(t.total / 10)} نقطة ولاء</div>`;
+  $('#checkout-modal').hidden = false;
+}
+
+async function submitCheckout(event) {
+  event.preventDefault();
+  const name = $('#checkout-name').value.trim();
+  const phone = $('#checkout-phone').value.trim();
+  const address = $('#checkout-address').value.trim();
+  let ok = fieldError('checkout-name-error', name ? '' : 'اكتب اسمك بالكامل');
+  ok = fieldError('checkout-phone-error', /^01\d{9}$/.test(phone) ? '' : 'اكتب رقم موبايل صحيح 11 رقم يبدأ بـ01') && ok;
+  ok = fieldError('checkout-address-error', address.length >= 8 ? '' : 'اكتب العنوان بالتفصيل') && ok;
+  if (!ok) return;
+  const btn = $('#checkout-submit');
+  const errorBox = $('#checkout-error');
+  errorBox.hidden = true;
+  btn.disabled = true;
+  btn.textContent = 'جارٍ تأكيد الطلب…';
+  try {
+    const res = await fetch('Software/orders.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'create', customer_name: name, customer_phone: phone, address,
+        coupon_code: appliedCoupon,
+        items: Object.entries(cart).map(([id, qty]) => ({ product_id: Number(id), qty })),
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) throw new Error(data?.error || 'server');
+    const order = data.order;
+    loyaltyPoints += order.points_earned || 0;
+    saveJSON('madmoon_points', loyaltyPoints);
+    saveJSON('madmoon_last_order', order.order_code);
+    cart = {}; saveJSON('madmoon_cart', cart);
+    appliedCoupon = ''; saveJSON('madmoon_coupon', '');
+    $('#coupon-input').value = '';
+    renderCart(); renderRecommended();
+    $('#checkout-form').hidden = true;
+    $('#checkout-success').hidden = false;
+    $('#checkout-order-code').textContent = order.order_code;
+    $('#checkout-success-note').textContent =
+      `الإجمالي ${money(order.total)} دفع عند الاستلام، وكسبت ${order.points_earned} نقطة ولاء. تقدر تتابع طلبك بالكود ده في أي وقت.`;
+    toast(`تم تأكيد طلبك ${order.order_code}`);
+  } catch (err) {
+    errorBox.textContent = err.message && err.message !== 'server' && err.message !== 'Failed to fetch'
+      ? err.message
+      : 'ما قدرناش نأكد الطلب دلوقتي. اتأكد إن السيرفر شغال (Apache وMySQL في XAMPP) وجرّب تاني.';
+    errorBox.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'تأكيد الطلب — دفع عند الاستلام';
+  }
+}
+
+function showOrderTracking(order) {
+  $('#order-track-result').hidden = false;
+  $('#order-track-code').textContent = order.order_code;
+  $('#order-track-status').textContent = ORDER_STATUS_AR[order.status] || order.status;
+  const stage = { received: 0, preparing: 1, out_for_delivery: 2, delivered: 3, cancelled: 0 }[order.status] ?? 0;
+  document.querySelectorAll('#order-tracker li').forEach((li, i) => {
+    li.className = order.status === 'cancelled' ? '' : (i < stage ? 'done' : i === stage ? 'current' : '');
+  });
+  $('#order-track-items').innerHTML = (order.items || []).map(item =>
+    `<div class="suggest-row"><span>${escapeHTML(item.name)} × ${item.qty}</span><strong>${money(item.price * item.qty)}</strong></div>`).join('')
+    + `<p class="budget-summary">الإجمالي ${money(order.total)}${order.coupon_code ? ` (كوبون ${escapeHTML(order.coupon_code)} -${money(order.discount)})` : ''} • نقاط مكتسبة ${order.points_earned || 0}</p>`;
+}
+
+async function trackOrder(event) {
+  event.preventDefault();
+  const code = $('#order-code').value.trim();
+  const errorBox = $('#order-track-error');
+  errorBox.hidden = true;
+  if (!code) { errorBox.textContent = 'اكتب كود الطلب الأول'; errorBox.hidden = false; return; }
+  try {
+    const res = await fetch(`Software/orders.php?action=track&code=${encodeURIComponent(code)}`);
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) throw new Error(data?.error || 'server');
+    showOrderTracking(data.order);
+  } catch (err) {
+    errorBox.textContent = err.message && err.message !== 'server' && err.message !== 'Failed to fetch'
+      ? err.message
+      : 'ما قدرناش نتتبع الطلب دلوقتي. اتأكد من الكود وإن السيرفر شغال.';
+    errorBox.hidden = false;
+  }
+}
+
+/* اقتراحات البحث الفورية */
+function renderSearchSuggestions(term) {
+  const box = $('#search-suggest');
+  if (!term) { box.hidden = true; box.innerHTML = ''; return; }
+  const matches = products
+    .filter(p => `${p.name} ${CATEGORY_NAME[p.category] || ''}`.includes(term))
+    .slice(0, 6);
+  if (!matches.length) { box.hidden = true; return; }
+  box.innerHTML = matches.map(p => `
+    <button type="button" data-suggest="${p.id}">
+      ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
+      <span>${escapeHTML(p.name)}</span><small>${money(p.price)}</small>
+    </button>`).join('');
+  box.hidden = false;
+}
+
+/* مساعد صوتي بالعربي */
+function setupVoice() {
+  const btn = $('#voice-btn');
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    btn.disabled = true;
+    btn.title = 'المتصفح ده لا يدعم الإدخال الصوتي — اكتب طلبك بدل كده';
+    return;
+  }
+  const recognition = new Recognition();
+  recognition.lang = 'ar-EG';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  btn.addEventListener('click', () => {
+    try { recognition.start(); btn.classList.add('listening'); toast('سامعك… اتكلم دلوقتي'); }
+    catch { /* شغال بالفعل */ }
+  });
+  recognition.addEventListener('result', event => {
+    const text = event.results[0][0].transcript.trim();
+    btn.classList.remove('listening');
+    if (text) { $('#chat-input').value = text; sendChat(text); }
+  });
+  recognition.addEventListener('error', () => {
+    btn.classList.remove('listening');
+    toast('ما سمعتكش كويس، جرّب تاني أو اكتب طلبك');
+  });
+  recognition.addEventListener('end', () => btn.classList.remove('listening'));
+}
+
+
 /* ============ الأحداث ============ */
 document.addEventListener('click', event => {
   const add = event.target.closest('[data-add]');
@@ -512,22 +1058,72 @@ document.addEventListener('click', event => {
   if (remove) { delete cart[remove.dataset.remove]; saveJSON('madmoon_cart', cart); renderCart(); return; }
   const cat = event.target.closest('[data-category]');
   if (cat) {
-    activeCategory = cat.dataset.category; showFavouritesOnly = false;
+    activeCategory = cat.dataset.category; showFavouritesOnly = false; visibleCount = 16;
+    lastCategory = activeCategory; saveJSON('madmoon_last_category', lastCategory); renderRecommended();
     renderCategories(); renderChips(); renderProducts();
     $('#shop').scrollIntoView({ behavior: 'smooth' });
     return;
   }
+  const compare = event.target.closest('[data-compare]');
+  if (compare) { toggleCompare(compare.dataset.compare); return; }
+  const listAdd = event.target.closest('[data-list-add]');
+  if (listAdd) { addToSmartList(listAdd.dataset.listAdd); return; }
+  const listRemove = event.target.closest('[data-list-remove]');
+  if (listRemove) {
+    const [i, id] = listRemove.dataset.listRemove.split('|');
+    shoppingLists[i].items = shoppingLists[i].items.filter(x => String(x) !== String(id));
+    saveJSON('madmoon_lists', shoppingLists); renderLists(); return;
+  }
+  const listAll = event.target.closest('[data-list-addall]');
+  if (listAll) {
+    shoppingLists[Number(listAll.dataset.listAddall)].items.forEach(id => addToCart(id, 1, true));
+    toast('اتضافت القائمة كلها للسلة'); openCart(); return;
+  }
+  const listDelete = event.target.closest('[data-list-delete]');
+  if (listDelete) {
+    shoppingLists.splice(Number(listDelete.dataset.listDelete), 1);
+    saveJSON('madmoon_lists', shoppingLists); renderLists(); return;
+  }
+  const suggest = event.target.closest('[data-suggest]');
+  if (suggest) {
+    $('#search-suggest').hidden = true;
+    openQuickView(suggest.dataset.suggest); return;
+  }
+  const reorder = event.target.closest('[data-reorder]');
+  if (reorder) {
+    try {
+      JSON.parse(reorder.dataset.reorder).forEach(item => addToCart(item.product_id, item.qty || 1, true));
+      closeAuth(); toast('اتضافت منتجات طلبك السابق للسلة'); openCart();
+    } catch { toast('ما قدرناش نعيد الطلب ده'); }
+    return;
+  }
+  const trackCode = event.target.closest('[data-track-code]');
+  if (trackCode) {
+    closeAuth();
+    $('#order-code').value = trackCode.dataset.trackCode;
+    $('#track-order').scrollIntoView({ behavior: 'smooth' });
+    trackOrder(new Event('submit'));
+    return;
+  }
+  const quick = event.target.closest('[data-quick]');
+  if (quick) { openQuickView(quick.dataset.quick); return; }
   const chip = event.target.closest('[data-chip]');
   if (chip) {
     if (chip.dataset.chip === 'favs') { showFavouritesOnly = true; }
     else { showFavouritesOnly = false; activeCategory = chip.dataset.chip; }
+    visibleCount = 16;
     renderCategories(); renderChips(); renderProducts();
   }
 });
 
 $('#search-input').addEventListener('input', e => {
   searchTerm = e.target.value.trim();
+  visibleCount = 16;
   renderProducts();
+  renderSearchSuggestions(searchTerm);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-box')) $('#search-suggest').hidden = true;
 });
 $('#search-input').addEventListener('focus', () => $('#shop').scrollIntoView({ behavior: 'smooth' }));
 
@@ -539,18 +1135,16 @@ $('#fav-btn').addEventListener('click', () => {
   renderChips(); renderProducts();
   $('#shop').scrollIntoView({ behavior: 'smooth' });
 });
-$('#checkout-btn').addEventListener('click', () => {
-  if (!Object.keys(cart).length) { toast('سلتك فاضية، ضيف منتجات الأول 🛒'); return; }
-  const orderNo = `ORD-${Math.floor(10000 + Math.random() * 90000)}`;
-  cart = {}; saveJSON('madmoon_cart', cart); renderCart(); closeCart();
-  toast(`تم تأكيد طلبك ${orderNo} — وهيوصلك بجودة مضمونة`);
-});
+$('#checkout-btn').addEventListener('click', openCheckout);
 
 $('#account-btn').addEventListener('click', openAuth);
 $('#auth-close').addEventListener('click', closeAuth);
 $('#auth-modal').addEventListener('click', e => { if (e.target.id === 'auth-modal') closeAuth(); });
-document.querySelectorAll('[data-auth-tab]').forEach(t => t.addEventListener('click', () => setAuthMode(t.dataset.authTab)));
-$('#auth-form').addEventListener('submit', submitAuth);
+document.querySelectorAll('[data-auth-switch]').forEach(t => t.addEventListener('click', () => setAuthMode(t.dataset.authSwitch)));
+$('#login-form').addEventListener('submit', submitLogin);
+$('#register-form').addEventListener('submit', submitRegister);
+$('#forgot-btn').addEventListener('click', () =>
+  toast('استعادة كلمة المرور غير مفعّلة في النسخة الأكاديمية — تواصل مع خدمة العملاء 19380'));
 $('#logout-btn').addEventListener('click', logout);
 
 $('#report-form').addEventListener('submit', submitReport);
@@ -574,8 +1168,68 @@ $('#chat-form').addEventListener('submit', e => {
 document.querySelectorAll('[data-chat-suggest]').forEach(btn =>
   btn.addEventListener('click', () => sendChat(btn.dataset.chatSuggest)));
 
+$('#sort-select').addEventListener('change', e => { sortMode = e.target.value; visibleCount = 16; renderProducts(); });
+$('#load-more-btn').addEventListener('click', () => { visibleCount += 16; renderProducts(); });
+$('#coupon-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const code = $('#coupon-input').value.trim().toUpperCase();
+  const msg = $('#coupon-msg');
+  msg.hidden = false;
+  if (code === 'MADMOON10') {
+    appliedCoupon = code;
+    msg.className = 'coupon-msg';
+    msg.textContent = 'اتطبق كوبون MADMOON10: خصم 10% على طلبك 🎉';
+  } else {
+    appliedCoupon = '';
+    msg.className = 'coupon-msg err';
+    msg.textContent = code ? 'الكوبون ده مش صحيح، اتأكد منه وحاول تاني' : 'اكتب كود الكوبون الأول';
+  }
+  saveJSON('madmoon_coupon', appliedCoupon);
+  renderCart();
+});
+$('#budget-form').addEventListener('submit', runBudgetPlanner);
+$('#budget-add-all').addEventListener('click', () => {
+  budgetPlan.forEach(x => addToCart(x.product.id, x.qty, true));
+  toast('اتضافت السلة المقترحة كلها لسلتك');
+  openCart();
+});
+$('#list-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#list-name').value.trim() || 'قائمة التسوق';
+  if (!favourites.length) { toast('مفضلتك فاضية، ضيف منتجات للمفضلة الأول أو استخدم زر + قائمتي'); return; }
+  shoppingLists.unshift({ name, items: [...favourites] });
+  saveJSON('madmoon_lists', shoppingLists);
+  $('#list-name').value = '';
+  renderLists();
+  toast(`اتعملت قائمة «${name}» من مفضلتك`);
+});
+$('#compare-open').addEventListener('click', openCompare);
+$('#compare-clear').addEventListener('click', () => {
+  compareIds = []; saveJSON('madmoon_compare', compareIds);
+  renderCompareBar(); renderProducts(); renderDeals(); renderRecommended();
+});
+$('#compare-close').addEventListener('click', () => { $('#compare-modal').hidden = true; });
+$('#compare-modal').addEventListener('click', e => { if (e.target.id === 'compare-modal') $('#compare-modal').hidden = true; });
+$('#quick-close').addEventListener('click', () => { $('#quick-modal').hidden = true; });
+$('#quick-modal').addEventListener('click', e => { if (e.target.id === 'quick-modal') $('#quick-modal').hidden = true; });
+$('#checkout-close').addEventListener('click', () => { $('#checkout-modal').hidden = true; });
+$('#checkout-modal').addEventListener('click', e => { if (e.target.id === 'checkout-modal') $('#checkout-modal').hidden = true; });
+$('#checkout-form').addEventListener('submit', submitCheckout);
+$('#checkout-track-btn').addEventListener('click', () => {
+  $('#checkout-modal').hidden = true;
+  $('#order-code').value = $('#checkout-order-code').textContent;
+  $('#track-order').scrollIntoView({ behavior: 'smooth' });
+  trackOrder(new Event('submit'));
+});
+$('#order-track-form').addEventListener('submit', trackOrder);
+
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeCart(); closeAuth(); closeChat(); }
+  if (e.key === 'Escape') {
+    closeCart(); closeAuth(); closeChat();
+    $('#quick-modal').hidden = true;
+    $('#compare-modal').hidden = true;
+    $('#checkout-modal').hidden = true;
+  }
 });
 
 /* ============ البداية ============ */
@@ -584,4 +1238,6 @@ tickCountdown();
 renderAll();
 const lastTicket = loadJSON('madmoon_last_ticket', null);
 if (lastTicket?.ticket) showTicket(lastTicket.ticket, lastTicket.status);
+if (appliedCoupon) $('#coupon-input').value = appliedCoupon;
+setupVoice();
 loadProducts();

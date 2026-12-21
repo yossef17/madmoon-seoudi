@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="topbar"><span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> التوصيل إلى: <strong>مدينتي</strong></span><span class="topbar-links"><a href="#report">تتبع طلب</a><a href="#report">مركز المساعدة</a><span>العربية</span></span></div>
+  <div class="topbar"><span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> التوصيل إلى: <strong>مدينتي</strong></span><span class="topbar-links"><a href="#track-order">تتبع طلب</a><a href="#report">مركز المساعدة</a><span>العربية</span></span></div>
 
   <header class="header" id="top">
     <a class="brand" href="#top" aria-label="مضمون سعودي">
@@ -22,12 +22,15 @@
       <a href="#deals">عروض اليوم</a>
       <a href="#shop">المنتجات</a>
       <a href="#madmoon">ليه مضمون؟</a>
+      <a href="#recommended">مقترح لك</a>
+      <a href="#smart-list">قائمتي</a>
+      <a href="#track-order">تتبع طلب</a>
       <a href="#report">مركز التقارير</a>
     </nav>
     <div class="header-actions">
       <label class="search-box">
         <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-        <input id="search-input" type="search" placeholder="دوّر على منتج…" aria-label="بحث عن منتج" />
+        <input id="search-input" type="search" placeholder="دوّر على منتج…" aria-label="بحث عن منتج" autocomplete="off" /><div class="search-suggest" id="search-suggest" hidden></div>
       </label>
       <button class="icon-btn" id="fav-btn" type="button" title="المفضلة" aria-label="المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="count" id="fav-count">0</span></button>
       <button class="icon-btn" id="cart-btn" type="button" title="السلة" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="count" id="cart-count">0</span></button>
@@ -73,7 +76,7 @@
     <!-- Deals -->
     <section class="section deals-section" id="deals">
       <div class="section-head row">
-        <div><h2>عروض اليوم</h2><p>خصومات حقيقية وسعر مضمون لحد نهاية اليوم</p></div>
+        <div><h2>عروض فلاش اليوم ⚡</h2><p>خصومات حقيقية وسعر مضمون لحد نهاية اليوم — الحق قبل ما تخلص</p></div>
         <div class="countdown" aria-label="الوقت المتبقي على العروض">ينتهي خلال <strong id="countdown">--:--:--</strong></div>
       </div>
       <div class="deals-row" id="deals-row"></div>
@@ -82,9 +85,82 @@
     <!-- Shop -->
     <section class="section" id="shop">
       <div class="section-head"><h2>كل المنتجات</h2><p id="shop-subtitle">منتجات بشارة ثقة «مضمون» وسعر واضح من غير مفاجآت</p></div>
-      <div class="filter-chips" id="filter-chips" role="tablist" aria-label="فلترة المنتجات"></div>
+      <div class="shop-toolbar">
+        <div class="filter-chips" id="filter-chips" role="tablist" aria-label="فلترة المنتجات"></div>
+        <label class="sort-box">ترتيب
+          <select id="sort-select" aria-label="ترتيب المنتجات">
+            <option value="featured">الأبرز</option>
+            <option value="price-asc">السعر: من الأقل</option>
+            <option value="price-desc">السعر: من الأعلى</option>
+            <option value="rating">الأعلى تقييمًا</option>
+            <option value="discount">أكبر خصم</option>
+          </select>
+        </label>
+      </div>
       <div class="products-grid" id="products-grid"></div>
+      <div class="load-more-wrap"><button class="btn btn-outline-dark" id="load-more-btn" type="button" hidden>عرض المزيد من المنتجات</button></div>
       <p class="empty-msg" id="empty-msg" hidden>مفيش منتجات مطابقة لبحثك. جرّب كلمة تانية أو امسح الفلتر.</p>
+    </section>
+
+    <!-- Smart recommendations -->
+    <section class="section" id="recommended">
+      <div class="section-head"><h2>مقترح لك</h2><p id="recommended-note">اقتراحات ذكية على حسب سلتك ومفضلتك وآخر تصنيف شفته</p></div>
+      <div class="deals-row" id="recommended-row"></div>
+    </section>
+
+    <!-- Recently viewed -->
+    <section class="section" id="recently" hidden>
+      <div class="section-head"><h2>آخر منتجات شاهدتها</h2><p>كمل من حيث وقفت</p></div>
+      <div class="deals-row" id="recently-row"></div>
+    </section>
+
+    <!-- Budget planner -->
+    <section class="section" id="budget">
+      <div class="section-head"><h2>مخطط الميزانية الذكي</h2><p>قولنا ميزانيتك وعدد الأفراد، ونرتب لك سلة متوازنة من كل التصنيفات</p></div>
+      <div class="budget-card">
+        <form class="budget-form" id="budget-form">
+          <label>الميزانية (ج.م)<input id="budget-amount" type="number" min="100" step="50" value="700" required /></label>
+          <label>عدد الأفراد<input id="budget-people" type="number" min="1" max="12" value="4" required /></label>
+          <button class="btn btn-primary" type="submit">رتّب لي السلة</button>
+        </form>
+        <div id="budget-result" hidden>
+          <p class="budget-summary" id="budget-summary"></p>
+          <div class="deals-row" id="budget-row"></div>
+          <button class="btn btn-primary" id="budget-add-all" type="button">أضف السلة المقترحة كلها لسلتي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart shopping list -->
+    <section class="section" id="smart-list">
+      <div class="section-head"><h2>قائمة التسوق الذكية</h2><p>احفظ طلباتك المتكررة وضيفها كلها للسلة بضغطة واحدة</p></div>
+      <div class="budget-card">
+        <form class="budget-form" id="list-form">
+          <label>اسم القائمة<input id="list-name" type="text" placeholder="مثال: طلبات الأسبوع" maxlength="60" /></label>
+          <button class="btn btn-primary" type="submit">إنشاء قائمة من المفضلة</button>
+        </form>
+        <p class="muted small">تقدر كمان تضيف أي منتج لقائمتك من زر القائمة على كارت المنتج.</p>
+        <div id="lists-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Order tracking -->
+    <section class="section" id="track-order">
+      <div class="section-head"><h2>تتبع طلبك</h2><p>اكتب كود الطلب اللي وصلك بعد تأكيد الشراء وتابع مراحله</p></div>
+      <div class="budget-card">
+        <form class="status-check" id="order-track-form">
+          <input id="order-code" type="text" placeholder="كود الطلب ORD-…" aria-label="كود الطلب" />
+          <button class="btn btn-primary" type="submit">تتبع</button>
+        </form>
+        <p class="form-error" id="order-track-error" role="alert" hidden></p>
+        <div id="order-track-result" hidden>
+          <div class="ticket-box"><span>كود الطلب</span><strong id="order-track-code"></strong><span class="status-pill" id="order-track-status"></span></div>
+          <ol class="tracker order-tracker" id="order-tracker">
+            <li>تم استلام الطلب</li><li>قيد التجهيز</li><li>خرج للتوصيل</li><li>تم التوصيل</li>
+          </ol>
+          <div id="order-track-items"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Madmoon idea -->
@@ -169,40 +245,151 @@
   <aside class="drawer" id="cart-drawer" aria-label="سلة التسوق" aria-hidden="true">
     <div class="drawer-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> سلة التسوق</h3><button class="close-btn" id="cart-close" type="button" aria-label="إغلاق السلة">✕</button></div>
     <div class="drawer-body" id="cart-items"></div>
+    <div class="cart-suggest" id="cart-suggest" hidden>
+      <h4>نكمل سلتك؟ منتجات مكملة لطلبك</h4>
+      <div id="cart-suggest-items"></div>
+    </div>
     <div class="drawer-foot">
+      <form class="coupon-form" id="coupon-form">
+        <input id="coupon-input" type="text" placeholder="كوبون الخصم (جرّب MADMOON10)" aria-label="كوبون الخصم" />
+        <button class="btn btn-outline-dark" type="submit">تطبيق</button>
+      </form>
+      <p class="coupon-msg" id="coupon-msg" hidden></p>
       <div class="cart-line"><span>المجموع الفرعي</span><strong id="cart-subtotal">0 ج.م</strong></div>
+      <div class="cart-line savings" id="cart-savings-line" hidden><span>وفّرت بالعروض والكوبون</span><strong id="cart-savings">0 ج.م</strong></div>
       <div class="cart-line"><span>التوصيل</span><strong id="cart-delivery">0 ج.م</strong></div>
       <div class="cart-line total"><span>الإجمالي</span><strong id="cart-total">0 ج.م</strong></div>
-      <button class="btn btn-primary btn-block" id="checkout-btn" type="button">تأكيد الطلب</button>
+      <p class="points-line" id="points-line"></p>
+      <button class="btn btn-primary btn-block" id="checkout-btn" type="button">إتمام الطلب</button>
       <p class="muted small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> طلبك مضمون: استبدال فوري لو أي منتج فيه مشكلة.</p>
     </div>
   </aside>
 
-  <!-- Auth modal -->
+  <!-- Auth modal: مطابق لمرجع UI/UX -->
   <div class="modal" id="auth-modal" hidden role="dialog" aria-modal="true" aria-label="الحساب">
-    <div class="modal-card">
+    <div class="modal-card auth-card">
       <button class="close-btn modal-close" id="auth-close" type="button" aria-label="إغلاق">✕</button>
-      <div class="brand center"><img class="brand-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><span class="brand-text"><strong>مضمون</strong><small>أهلًا بيك في سعودي</small></span></div>
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab is-active" data-auth-tab="login">تسجيل الدخول</button>
-        <button type="button" class="auth-tab" data-auth-tab="register">حساب جديد</button>
+      <div id="auth-views">
+        <!-- Login -->
+        <div class="auth-split" id="login-view">
+          <form class="auth-form" id="login-form" novalidate>
+            <img class="auth-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" />
+            <h2>Welcome Back!</h2>
+            <p class="muted">سجّل دخولك وكمل تسوقك بثقة</p>
+            <label>رقم الهاتف أو البريد الإلكتروني *
+              <input id="login-identifier" type="text" placeholder="01xxxxxxxxx أو you@example.com" autocomplete="username" />
+              <small class="field-error" id="login-identifier-error" hidden></small>
+            </label>
+            <label>كلمة المرور *
+              <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" />
+              <small class="field-error" id="login-password-error" hidden></small>
+            </label>
+            <div class="auth-row">
+              <label class="remember"><input type="checkbox" id="login-remember" checked /> تذكرني</label>
+              <button type="button" class="link-btn" id="forgot-btn">نسيت كلمة المرور؟</button>
+            </div>
+            <button class="btn btn-primary btn-block auth-submit" type="submit" id="login-submit">تسجيل الدخول ←</button>
+            <p class="form-error" id="login-error" role="alert" hidden></p>
+            <div class="auth-divider"><span>أو</span></div>
+            <button class="btn btn-google btn-block" type="button" disabled title="الدخول بجوجل غير مفعّل في النسخة الأكاديمية">G &nbsp;الدخول بجوجل — غير مفعّل حاليًا</button>
+          </form>
+          <aside class="auth-side">
+            <img class="auth-side-img" src="https://static.vecteezy.com/system/resources/thumbnails/073/307/068/small/fresh-assortment-of-colorful-vegetables-including-carrots-tomatoes-cucumbers-and-leafy-greens-in-a-brown-paper-bag-on-a-textured-dark-surface-showcasing-healthy-eating-concept-photo.jpeg" alt="كيس بقالة سعودي مليان خضار طازج" loading="lazy" onerror="this.hidden=true" />
+            <h3>New Customer?</h3>
+            <p>اعمل حسابك في ثواني واستمتع بعروض ونقاط ولاء وطلبات أسرع.</p>
+            <button class="btn btn-outline-dark" type="button" data-auth-switch="register">إنشاء حساب جديد</button>
+          </aside>
+        </div>
+        <!-- Register -->
+        <div class="auth-split register-split" id="register-view" hidden>
+          <aside class="auth-brand-side">
+            <span class="auth-brand-kicker">Seoudi Market</span>
+            <h3>Fresh groceries,<br />delivered to your door.</h3>
+            <p>منتجات طازجة مضمونة الجودة، توصل لحد باب بيتك.</p>
+            <img class="auth-brand-img" src="https://static.vecteezy.com/system/resources/thumbnails/068/266/818/small/colorful-basket-of-fresh-vegetables-and-fruits-on-table-free-photo.jpg" alt="سلة خضار وفاكهة طازجة" loading="lazy" onerror="this.hidden=true" />
+          </aside>
+          <form class="auth-form" id="register-form" novalidate>
+            <h2>Create your account</h2>
+            <p class="muted">انضم لعيلة مضمون وابدأ التسوق بثقة</p>
+            <label>الاسم بالكامل *
+              <input id="register-name" type="text" placeholder="اسمك" maxlength="100" autocomplete="name" />
+              <small class="field-error" id="register-name-error" hidden></small>
+            </label>
+            <label>البريد الإلكتروني *
+              <input id="register-email" type="email" placeholder="you@example.com" autocomplete="email" />
+              <small class="field-error" id="register-email-error" hidden></small>
+            </label>
+            <label>رقم الهاتف (اختياري)
+              <input id="register-phone" type="tel" placeholder="01xxxxxxxxx" maxlength="20" autocomplete="tel" />
+              <small class="field-error" id="register-phone-error" hidden></small>
+            </label>
+            <label>كلمة المرور *
+              <input id="register-password" type="password" placeholder="6 حروف على الأقل" autocomplete="new-password" />
+              <small class="field-error" id="register-password-error" hidden></small>
+            </label>
+            <label>تأكيد كلمة المرور *
+              <input id="register-confirm" type="password" placeholder="كرر كلمة المرور" autocomplete="new-password" />
+              <small class="field-error" id="register-confirm-error" hidden></small>
+            </label>
+            <button class="btn btn-primary btn-block auth-submit" type="submit" id="register-submit">إنشاء الحساب</button>
+            <p class="form-error" id="register-error" role="alert" hidden></p>
+            <p class="auth-switch-line">عندك حساب بالفعل؟ <button type="button" class="link-btn" data-auth-switch="login">سجّل دخول</button></p>
+          </form>
+        </div>
       </div>
-      <form id="auth-form">
-        <label id="auth-name-wrap" hidden>الاسم بالكامل
-          <input id="auth-name" type="text" placeholder="اسمك" maxlength="100" autocomplete="name" />
-        </label>
-        <label>البريد الإلكتروني
-          <input id="auth-email" type="email" placeholder="you@example.com" required autocomplete="email" />
-        </label>
-        <label>كلمة المرور
-          <input id="auth-password" type="password" placeholder="••••••••" required minlength="6" autocomplete="current-password" />
-        </label>
-        <button class="btn btn-primary btn-block" type="submit" id="auth-submit">دخول</button>
-        <p class="form-error" id="auth-error" role="alert" hidden></p>
-      </form>
+      <!-- Account dashboard -->
       <div id="auth-logged" hidden>
         <p class="welcome-msg" id="welcome-msg"></p>
+        <p class="points-line center" id="account-points"></p>
+        <h3 class="account-h">طلباتي السابقة</h3>
+        <div id="my-orders"><p class="muted">جارٍ تحميل طلباتك…</p></div>
+        <h3 class="account-h">منتجاتي المفضلة</h3>
+        <div id="account-favs" class="account-favs"></div>
         <button class="btn btn-outline-dark btn-block" id="logout-btn" type="button">تسجيل الخروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product quick view -->
+  <div class="modal" id="quick-modal" hidden role="dialog" aria-modal="true" aria-label="عرض سريع للمنتج">
+    <div class="modal-card quick-card">
+      <button class="close-btn modal-close" id="quick-close" type="button" aria-label="إغلاق">✕</button>
+      <div id="quick-content"></div>
+    </div>
+  </div>
+
+  <!-- Compare -->
+  <div class="compare-bar" id="compare-bar" hidden>
+    <span id="compare-bar-text"></span>
+    <button class="btn btn-primary" id="compare-open" type="button">قارن دلوقتي</button>
+    <button class="btn btn-outline-dark" id="compare-clear" type="button">مسح</button>
+  </div>
+  <div class="modal" id="compare-modal" hidden role="dialog" aria-modal="true" aria-label="مقارنة المنتجات">
+    <div class="modal-card compare-card">
+      <button class="close-btn modal-close" id="compare-close" type="button" aria-label="إغلاق">✕</button>
+      <h2 class="account-h">مقارنة المنتجات</h2>
+      <div id="compare-content" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <!-- Checkout -->
+  <div class="modal" id="checkout-modal" hidden role="dialog" aria-modal="true" aria-label="إتمام الطلب">
+    <div class="modal-card">
+      <button class="close-btn modal-close" id="checkout-close" type="button" aria-label="إغلاق">✕</button>
+      <h2 class="account-h">إتمام الطلب</h2>
+      <p class="muted">الدفع عند الاستلام، والتوصيل مجاني للطلبات فوق 300 ج.م بعد الخصم.</p>
+      <form id="checkout-form" class="auth-form" novalidate>
+        <label>الاسم بالكامل *<input id="checkout-name" type="text" maxlength="100" autocomplete="name" /><small class="field-error" id="checkout-name-error" hidden></small></label>
+        <label>رقم الموبايل *<input id="checkout-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="01xxxxxxxxx" /><small class="field-error" id="checkout-phone-error" hidden></small></label>
+        <label>العنوان بالتفصيل *<textarea id="checkout-address" rows="2" maxlength="255" placeholder="الشارع، العمارة، الشقة، علامة مميزة"></textarea><small class="field-error" id="checkout-address-error" hidden></small></label>
+        <div id="checkout-summary"></div>
+        <button class="btn btn-primary btn-block auth-submit" type="submit" id="checkout-submit">تأكيد الطلب — دفع عند الاستلام</button>
+        <p class="form-error" id="checkout-error" role="alert" hidden></p>
+      </form>
+      <div id="checkout-success" hidden>
+        <div class="ticket-box"><span>تم تأكيد طلبك، كود الطلب</span><strong id="checkout-order-code"></strong><span class="status-pill">تم الاستلام</span></div>
+        <p class="muted center" id="checkout-success-note"></p>
+        <button class="btn btn-primary btn-block" id="checkout-track-btn" type="button">تتبع طلبي</button>
       </div>
     </div>
   </div>
@@ -222,7 +409,8 @@
       <button type="button" data-chat-suggest="بدور على جبنة">بدور على جبنة</button>
     </div>
     <form class="chat-form" id="chat-form">
-      <input id="chat-input" type="text" placeholder="اكتب طلبك هنا…" aria-label="رسالتك للمساعد" maxlength="500" />
+      <button class="voice-btn" id="voice-btn" type="button" aria-label="اتكلم مع المساعد بالصوت" title="مساعد صوتي بالعربي">🎙️</button>
+      <input id="chat-input" type="text" placeholder="اكتب أو اتكلم…" aria-label="رسالتك للمساعد" maxlength="500" />
       <button class="btn btn-primary" type="submit">إرسال</button>
     </form>
   </section>

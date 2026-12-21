@@ -47,6 +47,8 @@ function get_all_products()
             $row['old_price'] = (float) ($row['old_price'] ?? 0);
             $row['rating'] = (float) ($row['rating'] ?? 4.7);
             $row['image_url'] = $row['image_url'] ?? '';
+            $row['description'] = $row['description'] ?? '';
+            $row['stock'] = (int) ($row['stock'] ?? 50);
             $products[] = $row;
         }
     }
@@ -72,6 +74,8 @@ function search_products($term)
             $row['old_price'] = (float) ($row['old_price'] ?? 0);
             $row['rating'] = (float) ($row['rating'] ?? 4.7);
             $row['image_url'] = $row['image_url'] ?? '';
+            $row['description'] = $row['description'] ?? '';
+            $row['stock'] = (int) ($row['stock'] ?? 50);
             $products[] = $row;
         }
     }
@@ -113,4 +117,41 @@ function ensure_reports_table()
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
+/** إنشاء جداول الطلبات لو مش موجودة */
+function ensure_orders_tables()
+{
+    global $conn;
+    if (!$conn) return false;
+    $ok = mysqli_query($conn,
+        "CREATE TABLE IF NOT EXISTS orders (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            order_code VARCHAR(20) NOT NULL UNIQUE,
+            user_id INT NULL,
+            customer_name VARCHAR(100) NOT NULL,
+            customer_phone VARCHAR(20) NOT NULL,
+            address VARCHAR(255) NOT NULL,
+            payment_method VARCHAR(30) NOT NULL DEFAULT 'cash',
+            subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
+            discount DECIMAL(10,2) NOT NULL DEFAULT 0,
+            delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0,
+            total DECIMAL(10,2) NOT NULL DEFAULT 0,
+            coupon_code VARCHAR(30) NULL,
+            points_earned INT NOT NULL DEFAULT 0,
+            status VARCHAR(30) NOT NULL DEFAULT 'received',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $ok = $ok && mysqli_query($conn,
+        "CREATE TABLE IF NOT EXISTS order_items (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            order_id INT NOT NULL,
+            product_id BIGINT NOT NULL,
+            product_name VARCHAR(150) NOT NULL,
+            unit_price DECIMAL(10,2) NOT NULL,
+            qty INT NOT NULL DEFAULT 1,
+            CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    return $ok;
 }

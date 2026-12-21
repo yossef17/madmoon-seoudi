@@ -19,6 +19,7 @@ if (!$conn) {
 // التأكد من وجود أعمدة الدور وتاريخ الإنشاء
 @mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'customer'");
 @mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP");
+@mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20) NULL");
 
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) {
@@ -33,6 +34,7 @@ function public_user($row)
         'name' => $row['name'],
         'email' => $row['email'],
         'role' => $row['role'] ?? 'customer',
+        'phone' => $row['phone'] ?? null,
     ];
 }
 
@@ -40,6 +42,7 @@ if ($action === 'register') {
     $name = trim((string) ($input['name'] ?? ''));
     $email = trim((string) ($input['email'] ?? ''));
     $password = (string) ($input['password'] ?? '');
+    $phone = trim((string) ($input['phone'] ?? ''));
 
     if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         json_response(['ok' => false, 'error' => 'اكتب اسمك وبريد إلكتروني صحيح'], 422);
@@ -59,8 +62,9 @@ if ($action === 'register') {
     }
 
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = mysqli_prepare($conn, "INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
-    mysqli_stmt_bind_param($stmt, "sss", $name, $email, $hash);
+    $stmt = mysqli_prepare($conn, "INSERT INTO users (name, email, password, phone) VALUES (?, ?, ?, ?)");
+    $phoneValue = $phone !== '' ? $phone : null;
+    mysqli_stmt_bind_param($stmt, "ssss", $name, $email, $hash, $phoneValue);
     if (!mysqli_stmt_execute($stmt)) {
         mysqli_stmt_close($stmt);
         json_response(['ok' => false, 'error' => 'ما قدرناش نعمل الحساب دلوقتي، جرّب تاني'], 500);
@@ -71,15 +75,15 @@ if ($action === 'register') {
     $_SESSION['user_id'] = (int) $userId;
     $_SESSION['user_name'] = $name;
     $_SESSION['user_role'] = 'customer';
-    json_response(['ok' => true, 'user' => ['id' => (int) $userId, 'name' => $name, 'email' => $email, 'role' => 'customer']]);
+    json_response(['ok' => true, 'user' => ['id' => (int) $userId, 'name' => $name, 'email' => $email, 'role' => 'customer', 'phone' => $phone !== '' ? $phone : null]]);
 }
 
 if ($action === 'login') {
-    $email = trim((string) ($input['email'] ?? ''));
+    $email = trim((string) ($input['email'] ?? ($input['identifier'] ?? '')));
     $password = (string) ($input['password'] ?? '');
 
-    $stmt = mysqli_prepare($conn, "SELECT id, name, email, password, role FROM users WHERE email = ? LIMIT 1");
-    mysqli_stmt_bind_param($stmt, "s", $email);
+    $stmt = mysqli_prepare($conn, "SELECT id, name, email, password, role, phone FROM users WHERE email = ? OR phone = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "ss", $email, $email);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
     $row = $result ? mysqli_fetch_assoc($result) : null;
@@ -120,7 +124,7 @@ if ($action === 'me') {
     if (empty($_SESSION['user_id'])) {
         json_response(['ok' => false, 'error' => 'مش مسجل دخول'], 401);
     }
-    $stmt = mysqli_prepare($conn, "SELECT id, name, email, role FROM users WHERE id = ? LIMIT 1");
+    $stmt = mysqli_prepare($conn, "SELECT id, name, email, role, phone FROM users WHERE id = ? LIMIT 1");
     mysqli_stmt_bind_param($stmt, "i", $_SESSION['user_id']);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);

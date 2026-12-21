@@ -11,6 +11,9 @@ if (!$conn) {
     $error = $db_error;
 } else {
     ensure_reports_table();
+    ensure_orders_tables();
+    @mysqli_query($conn, "ALTER TABLE product ADD COLUMN IF NOT EXISTS description VARCHAR(255) NOT NULL DEFAULT ''");
+    @mysqli_query($conn, "ALTER TABLE product ADD COLUMN IF NOT EXISTS stock INT NOT NULL DEFAULT 50");
     @mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'customer'");
 }
 
@@ -66,6 +69,8 @@ if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actio
     $unit = trim((string) ($_POST['product_unit'] ?? ''));
     $emoji = trim((string) ($_POST['product_emoji'] ?? '🛒')) ?: '🛒';
     $imageUrl = trim((string) ($_POST['product_image_url'] ?? ''));
+    $description = trim((string) ($_POST['product_description'] ?? ''));
+    $stock = max(0, (int) ($_POST['product_stock'] ?? 50));
     $allowedCategories = ['dairy', 'bakery', 'meat', 'produce', 'drinks', 'cleaning'];
     if (!in_array($category, $allowedCategories, true)) {
         $category = 'produce';
@@ -75,9 +80,9 @@ if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actio
     } else {
         $id = (int) (time() % 2000000000);
         $stmt = mysqli_prepare($conn,
-            "INSERT INTO product (id, name, price, old_price, category, unit, emoji, rating, image_url)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 4.7, ?)");
-        mysqli_stmt_bind_param($stmt, "isddssss", $id, $name, $price, $oldPrice, $category, $unit, $emoji, $imageUrl);
+            "INSERT INTO product (id, name, price, old_price, category, unit, emoji, rating, image_url, description, stock)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 4.7, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "isddsssssi", $id, $name, $price, $oldPrice, $category, $unit, $emoji, $imageUrl, $description, $stock);
         if (mysqli_stmt_execute($stmt)) {
             $message = 'تمت إضافة المنتج بنجاح ✅';
         } else {
@@ -104,19 +109,50 @@ if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actio
     }
 }
 
+/* تغيير حالة طلب */
+if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'order_status') {
+    $orderId = (int) ($_POST['order_id'] ?? 0);
+    $status = (string) ($_POST['status'] ?? '');
+    $allowedOrderStatuses = ['received', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
+    if ($orderId > 0 && in_array($status, $allowedOrderStatuses, true)) {
+        $stmt = mysqli_prepare($conn, "UPDATE orders SET status = ? WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "si", $status, $orderId);
+        if (mysqli_stmt_execute($stmt)) {
+            $message = 'تم تحديث حالة الطلب ✅';
+        } else {
+            $error = 'ما قدرناش نحدّث حالة الطلب';
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+
 /* بيانات العرض */
-$stats = ['products' => 0, 'reports' => 0, 'open_reports' => 0, 'users' => 0];
+$stats = ['products' => 0, 'reports' => 0, 'open_reports' => 0, 'users' => 0, 'orders' => 0, 'sales' => 0, 'discounted' => 0, 'avg_discount' => 0];
+$orders = [];
+$topProducts = [];
+$lowStock = [];
 $reports = [];
 if ($conn && $isAdmin) {
     foreach (['products' => "SELECT COUNT(*) c FROM product",
               'reports' => "SELECT COUNT(*) c FROM reports",
               'open_reports' => "SELECT COUNT(*) c FROM reports WHERE status = 'Under Review'",
-              'users' => "SELECT COUNT(*) c FROM users"] as $key => $sql) {
+              'users' => "SELECT COUNT(*) c FROM users",
+              'orders' => "SELECT COUNT(*) c FROM orders WHERE status <> 'cancelled'"] as $key => $sql) {
         $r = mysqli_query($conn, $sql);
         if ($r && ($row = mysqli_fetch_assoc($r))) {
             $stats[$key] = (int) $row['c'];
         }
     }
+    $r = mysqli_query($conn, "SELECT COALESCE(SUM(total),0) s FROM orders WHERE status <> 'cancelled'");
+    if ($r && ($row = mysqli_fetch_assoc($r))) $stats['sales'] = (float) $row['s'];
+    $r = mysqli_query($conn, "SELECT COUNT(*) c, COALESCE(AVG((old_price-price)/old_price*100),0) a FROM product WHERE old_price > price");
+    if ($r && ($row = mysqli_fetch_assoc($r))) { $stats['discounted'] = (int) $row['c']; $stats['avg_discount'] = round((float) $row['a']); }
+    $r = mysqli_query($conn, "SELECT id, order_code, customer_name, customer_phone, address, total, discount, coupon_code, status, created_at FROM orders ORDER BY created_at DESC LIMIT 50");
+    if ($r) { while ($row = mysqli_fetch_assoc($r)) $orders[] = $row; }
+    $r = mysqli_query($conn, "SELECT product_name, SUM(qty) sold, SUM(qty*unit_price) revenue FROM order_items GROUP BY product_name ORDER BY sold DESC LIMIT 8");
+    if ($r) { while ($row = mysqli_fetch_assoc($r)) $topProducts[] = $row; }
+    $r = mysqli_query($conn, "SELECT id, name, stock FROM product WHERE stock <= 20 ORDER BY stock ASC LIMIT 12");
+    if ($r) { while ($row = mysqli_fetch_assoc($r)) $lowStock[] = $row; }
     $r = mysqli_query($conn,
         "SELECT id, ticket_code, customer_name, customer_phone, product_name, description,
                 evidence_path, status, created_at
@@ -134,6 +170,7 @@ $statusLabels = [
     'Rejected' => 'تم الرفض',
     'Resolved' => 'تم الحل',
 ];
+$orderStatusLabels = ['received' => 'تم الاستلام', 'preparing' => 'قيد التجهيز', 'out_for_delivery' => 'خرج للتوصيل', 'delivered' => 'تم التوصيل', 'cancelled' => 'ملغي'];
 function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
 ?>
 <!DOCTYPE html>
@@ -195,6 +232,9 @@ function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8
     <div class="stat"><strong><?= $stats['reports'] ?></strong>تقرير</div>
     <div class="stat"><strong><?= $stats['open_reports'] ?></strong>تقرير قيد المراجعة</div>
     <div class="stat"><strong><?= $stats['users'] ?></strong>مستخدم</div>
+    <div class="stat"><strong><?= $stats['orders'] ?></strong>طلب</div>
+    <div class="stat"><strong><?= number_format($stats['sales'], 0) ?> ج.م</strong>إجمالي المبيعات</div>
+    <div class="stat"><strong><?= $stats['discounted'] ?></strong>منتج بعرض (متوسط خصم <?= $stats['avg_discount'] ?>%)</div>
   </div>
 
   <h2>➕ إضافة منتج جديد</h2>
@@ -221,8 +261,38 @@ function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8
         <label>رابط صورة المنتج <input type="url" name="product_image_url" placeholder="https://…" maxlength="500" /></label>
         <label>أيقونة احتياطية (إيموجي) <input type="text" name="product_emoji" placeholder="🛒" maxlength="8" /></label>
       </div>
+      <div class="row">
+        <label>وصف مختصر <input type="text" name="product_description" placeholder="وصف المنتج" maxlength="255" /></label>
+        <label>المخزون <input type="number" name="product_stock" min="0" value="50" /></label>
+      </div>
       <button type="submit">إضافة المنتج</button>
     </form>
+  </div>
+
+  <h2>🧾 الطلبات ومتابعتها</h2>
+  <div class="card" style="overflow-x:auto">
+    <?php if (!$orders): ?><p>مفيش طلبات لسه. أول طلب من الموقع هيظهر هنا.</p><?php else: ?>
+    <table><thead><tr><th>كود الطلب</th><th>العميل</th><th>العنوان</th><th>الإجمالي</th><th>التاريخ</th><th>الحالة</th><th>تغيير الحالة</th></tr></thead><tbody>
+    <?php foreach ($orders as $order): ?>
+      <tr><td><strong><?= e($order['order_code']) ?></strong><?php if ($order['coupon_code']): ?><br /><small>كوبون <?= e($order['coupon_code']) ?> (-<?= e($order['discount']) ?>)</small><?php endif; ?></td>
+      <td><?= e($order['customer_name']) ?><br /><small><?= e($order['customer_phone']) ?></small></td>
+      <td><?= e($order['address']) ?></td><td><?= e($order['total']) ?> ج.م</td><td><?= e($order['created_at']) ?></td>
+      <td><span class="pill"><?= e($orderStatusLabels[$order['status']] ?? $order['status']) ?></span></td>
+      <td><form class="status-form" method="POST"><input type="hidden" name="action" value="order_status" /><input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>" />
+      <select name="status"><?php foreach ($orderStatusLabels as $value => $label): ?><option value="<?= e($value) ?>" <?= $order['status'] === $value ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select>
+      <button type="submit">حفظ</button></form></td></tr>
+    <?php endforeach; ?></tbody></table><?php endif; ?>
+  </div>
+
+  <div class="row">
+    <div class="card"><h2 style="margin-top:0">🏆 الأكثر مبيعًا</h2>
+      <?php if (!$topProducts): ?><p>لسه مفيش مبيعات مسجلة.</p><?php else: ?><table><thead><tr><th>المنتج</th><th>اتباع</th><th>الإيراد</th></tr></thead><tbody>
+      <?php foreach ($topProducts as $tp): ?><tr><td><?= e($tp['product_name']) ?></td><td><?= e($tp['sold']) ?></td><td><?= e($tp['revenue']) ?> ج.م</td></tr><?php endforeach; ?>
+      </tbody></table><?php endif; ?></div>
+    <div class="card"><h2 style="margin-top:0">⚠️ منخفض المخزون</h2>
+      <?php if (!$lowStock): ?><p>المخزون كله فوق 20 قطعة، تمام.</p><?php else: ?><table><thead><tr><th>المنتج</th><th>المتبقي</th></tr></thead><tbody>
+      <?php foreach ($lowStock as $ls): ?><tr><td><?= e($ls['name']) ?></td><td><span class="pill"><?= e($ls['stock']) ?></span></td></tr><?php endforeach; ?>
+      </tbody></table><?php endif; ?></div>
   </div>
 
   <h2>🎫 تقارير العملاء</h2>
