@@ -1,0 +1,7 @@
+# أسرار محلية — ما تترفعش على GitHub
+Software/config/config.local.php
+
+# صور أدلة التقارير المرفوعة
+Software/uploads/*
+!Software/uploads/.htaccess
+!Software/uploads/index.html

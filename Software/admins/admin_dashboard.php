@@ -1,41 +1,270 @@
-
 <?php
-
+// لوحة تحكم الأدمن: إضافة منتجات + مراجعة التقارير وتغيير حالتها
+session_start();
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../src/functions.php';
 
-if (isset($_POST['product_name']) && isset($_POST['product_price'])){
-	// global $conn;
-	$product_id =time();
-	$product_name = $_POST['product_name'];
-	$product_price = $_POST['product_price'];
+$message = '';
+$error = '';
 
-	$query = "INSERT INTO product(id, name, price) VALUES ('$product_id','$product_name', '$product_price')";
-	$result = $conn->query($query);
-	
-
-	if ($result){
-		echo "Success";
-	}
-}else{
-	?>
-	<!DOCTYPE html>
-
-<html>
-
-	<head>
-		<title>Admin Panal</title>
-	</head>
-	<body>
-
-	<form action="" method="POST">
-		<input type="text" name="product_name" placeholder="name of product here">
-		<input type="text" name="product_price" placeholder="price of product here">
-		<input type="submit" value="Insert">
-	</form>
-
-
-	</body>
-</html>
-<?php
+if (!$conn) {
+    $error = $db_error;
+} else {
+    ensure_reports_table();
+    @mysqli_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'customer'");
 }
+
+/* تسجيل دخول الأدمن */
+if ($conn && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'admin_login') {
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
+    $stmt = mysqli_prepare($conn, "SELECT id, name, password, role FROM users WHERE email = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "s", $email);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $row = $result ? mysqli_fetch_assoc($result) : null;
+    mysqli_stmt_close($stmt);
+
+    $valid = false;
+    if ($row && ($row['role'] ?? '') === 'admin') {
+        if (password_get_info($row['password'])['algo']) {
+            $valid = password_verify($password, $row['password']);
+        } elseif (hash_equals($row['password'], $password)) {
+            $valid = true;
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $upd = mysqli_prepare($conn, "UPDATE users SET password = ? WHERE id = ?");
+            mysqli_stmt_bind_param($upd, "si", $hash, $row['id']);
+            mysqli_stmt_execute($upd);
+            mysqli_stmt_close($upd);
+        }
+    }
+    if ($valid) {
+        $_SESSION['user_id'] = (int) $row['id'];
+        $_SESSION['user_name'] = $row['name'];
+        $_SESSION['user_role'] = 'admin';
+        header('Location: admin_dashboard.php');
+        exit;
+    }
+    $error = 'بيانات دخول الأدمن غلط';
+}
+
+if (($_GET['action'] ?? '') === 'logout') {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: admin_dashboard.php');
+    exit;
+}
+
+$isAdmin = ($_SESSION['user_role'] ?? '') === 'admin';
+
+/* إضافة منتج */
+if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_product') {
+    $name = trim((string) ($_POST['product_name'] ?? ''));
+    $price = (float) ($_POST['product_price'] ?? 0);
+    $oldPrice = (float) ($_POST['product_old_price'] ?? 0);
+    $category = trim((string) ($_POST['product_category'] ?? 'produce'));
+    $unit = trim((string) ($_POST['product_unit'] ?? ''));
+    $emoji = trim((string) ($_POST['product_emoji'] ?? '🛒')) ?: '🛒';
+    $allowedCategories = ['dairy', 'bakery', 'meat', 'produce', 'drinks', 'cleaning'];
+    if (!in_array($category, $allowedCategories, true)) {
+        $category = 'produce';
+    }
+    if ($name === '' || $price <= 0) {
+        $error = 'اكتب اسم المنتج وسعر صحيح';
+    } else {
+        $id = (int) (time() % 2000000000);
+        $stmt = mysqli_prepare($conn,
+            "INSERT INTO product (id, name, price, old_price, category, unit, emoji, rating)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 4.7)");
+        mysqli_stmt_bind_param($stmt, "isddsss", $id, $name, $price, $oldPrice, $category, $unit, $emoji);
+        if (mysqli_stmt_execute($stmt)) {
+            $message = 'تمت إضافة المنتج بنجاح ✅';
+        } else {
+            $error = 'ما قدرناش نضيف المنتج، جرّب تاني';
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+
+/* تغيير حالة تقرير */
+if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'report_status') {
+    $reportId = (int) ($_POST['report_id'] ?? 0);
+    $status = (string) ($_POST['status'] ?? '');
+    $allowedStatuses = ['Under Review', 'Approved', 'Rejected', 'Resolved'];
+    if ($reportId > 0 && in_array($status, $allowedStatuses, true)) {
+        $stmt = mysqli_prepare($conn, "UPDATE reports SET status = ? WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "si", $status, $reportId);
+        if (mysqli_stmt_execute($stmt)) {
+            $message = 'تم تحديث حالة التقرير ✅';
+        } else {
+            $error = 'ما قدرناش نحدّث حالة التقرير';
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+
+/* بيانات العرض */
+$stats = ['products' => 0, 'reports' => 0, 'open_reports' => 0, 'users' => 0];
+$reports = [];
+if ($conn && $isAdmin) {
+    foreach (['products' => "SELECT COUNT(*) c FROM product",
+              'reports' => "SELECT COUNT(*) c FROM reports",
+              'open_reports' => "SELECT COUNT(*) c FROM reports WHERE status = 'Under Review'",
+              'users' => "SELECT COUNT(*) c FROM users"] as $key => $sql) {
+        $r = mysqli_query($conn, $sql);
+        if ($r && ($row = mysqli_fetch_assoc($r))) {
+            $stats[$key] = (int) $row['c'];
+        }
+    }
+    $r = mysqli_query($conn,
+        "SELECT id, ticket_code, customer_name, customer_phone, product_name, description,
+                evidence_path, status, created_at
+         FROM reports ORDER BY created_at DESC LIMIT 100");
+    if ($r) {
+        while ($row = mysqli_fetch_assoc($r)) {
+            $reports[] = $row;
+        }
+    }
+}
+
+$statusLabels = [
+    'Under Review' => 'قيد المراجعة',
+    'Approved' => 'تم القبول',
+    'Rejected' => 'تم الرفض',
+    'Resolved' => 'تم الحل',
+];
+function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
 ?>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم الأدمن | مضمون</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body{font-family:"Cairo",sans-serif;background:#f7f2e7;color:#17251f;margin:0;padding:26px clamp(14px,4vw,44px)}
+    h1{color:#073b2a} h2{color:#073b2a;margin-top:34px}
+    .card{background:#fff;border:1px solid #e5dcc8;border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:0 10px 26px rgba(7,59,42,.08)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+    .stat{background:#073b2a;color:#fff;border-radius:16px;padding:18px;text-align:center}
+    .stat strong{display:block;font-size:1.9rem;color:#e8cf8f}
+    label{display:block;font-weight:800;color:#073b2a;margin-bottom:13px}
+    input,select,textarea{width:100%;margin-top:6px;border:1.5px solid #e5dcc8;border-radius:11px;padding:11px 13px;font-family:inherit;font-size:1rem;background:#fffaf0;box-sizing:border-box}
+    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+    button{background:#c9a24b;color:#052e21;border:0;border-radius:999px;padding:12px 28px;font-weight:900;font-family:inherit;font-size:1rem;cursor:pointer}
+    button:hover{background:#e8cf8f}
+    table{width:100%;border-collapse:collapse;background:#fff}
+    th,td{border-bottom:1px solid #eee3cb;padding:11px;text-align:right;vertical-align:top}
+    th{background:#073b2a;color:#fff}
+    .pill{background:#e8cf8f;border-radius:999px;padding:3px 13px;font-weight:900;white-space:nowrap}
+    .msg{background:#e6f4ea;border:1px solid #0e7a4d;color:#073b2a;border-radius:13px;padding:13px 17px;font-weight:800}
+    .err{background:#fdecea;border:1px solid #b3261e;color:#b3261e;border-radius:13px;padding:13px 17px;font-weight:800}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .logout{color:#b3261e;font-weight:900;text-decoration:none}
+    .status-form{display:flex;gap:8px}.status-form select{margin:0}.status-form button{padding:9px 18px}
+    .login-wrap{max-width:430px;margin:8vh auto}
+    img.evidence{max-width:110px;border-radius:10px}
+  </style>
+</head>
+<body>
+<?php if (!$isAdmin): ?>
+  <div class="card login-wrap">
+    <h1>🛡️ لوحة تحكم الأدمن</h1>
+    <p>سجّل دخول بحساب الأدمن لإدارة المنتجات ومراجعة التقارير.</p>
+    <?php if ($error): ?><p class="err"><?= e($error) ?></p><?php endif; ?>
+    <form method="POST">
+      <input type="hidden" name="action" value="admin_login" />
+      <label>البريد الإلكتروني <input type="email" name="email" required placeholder="admin@madmoon.local" /></label>
+      <label>كلمة المرور <input type="password" name="password" required /></label>
+      <button type="submit" style="width:100%">دخول</button>
+    </form>
+  </div>
+<?php else: ?>
+  <div class="top">
+    <h1>🛡️ لوحة تحكم الأدمن — مضمون</h1>
+    <div>أهلًا يا <?= e($_SESSION['user_name'] ?? 'أدمن') ?> &nbsp;•&nbsp; <a class="logout" href="?action=logout">تسجيل الخروج</a></div>
+  </div>
+
+  <?php if ($message): ?><p class="msg"><?= e($message) ?></p><?php endif; ?>
+  <?php if ($error): ?><p class="err"><?= e($error) ?></p><?php endif; ?>
+
+  <div class="stats">
+    <div class="stat"><strong><?= $stats['products'] ?></strong>منتج</div>
+    <div class="stat"><strong><?= $stats['reports'] ?></strong>تقرير</div>
+    <div class="stat"><strong><?= $stats['open_reports'] ?></strong>تقرير قيد المراجعة</div>
+    <div class="stat"><strong><?= $stats['users'] ?></strong>مستخدم</div>
+  </div>
+
+  <h2>➕ إضافة منتج جديد</h2>
+  <div class="card">
+    <form method="POST">
+      <input type="hidden" name="action" value="add_product" />
+      <div class="row">
+        <label>اسم المنتج <input type="text" name="product_name" required placeholder="مثال: جبنة رومي" /></label>
+        <label>السعر (ج.م) <input type="number" name="product_price" required min="0.5" step="0.5" /></label>
+        <label>السعر قبل الخصم <input type="number" name="product_old_price" min="0" step="0.5" placeholder="اختياري" /></label>
+      </div>
+      <div class="row">
+        <label>التصنيف
+          <select name="product_category">
+            <option value="dairy">ألبان وبيض</option>
+            <option value="bakery">مخبوزات</option>
+            <option value="meat">لحوم ودواجن</option>
+            <option value="produce">خضار وفاكهة</option>
+            <option value="drinks">مشروبات</option>
+            <option value="cleaning">منظفات وعناية</option>
+          </select>
+        </label>
+        <label>الوحدة <input type="text" name="product_unit" placeholder="مثال: 500 جم" /></label>
+        <label>أيقونة (إيموجي) <input type="text" name="product_emoji" placeholder="🛒" maxlength="8" /></label>
+      </div>
+      <button type="submit">إضافة المنتج</button>
+    </form>
+  </div>
+
+  <h2>🎫 تقارير العملاء</h2>
+  <div class="card" style="overflow-x:auto">
+    <?php if (!$reports): ?>
+      <p>مفيش تقارير لسه. أول ما عميل يعمل تقرير هيظهر هنا.</p>
+    <?php else: ?>
+    <table>
+      <thead>
+        <tr><th>التذكرة</th><th>العميل</th><th>المنتج والمشكلة</th><th>الدليل</th><th>التاريخ</th><th>الحالة</th><th>تغيير الحالة</th></tr>
+      </thead>
+      <tbody>
+      <?php foreach ($reports as $report): ?>
+        <tr>
+          <td><strong><?= e($report['ticket_code']) ?></strong></td>
+          <td><?= e($report['customer_name'] ?: '—') ?><br /><small><?= e($report['customer_phone'] ?: '') ?></small></td>
+          <td><strong><?= e($report['product_name']) ?></strong><br /><?= e($report['description']) ?></td>
+          <td>
+            <?php if ($report['evidence_path']): ?>
+              <a href="../<?= e($report['evidence_path']) ?>" target="_blank" rel="noopener">
+                <img class="evidence" src="../<?= e($report['evidence_path']) ?>" alt="صورة الدليل" />
+              </a>
+            <?php else: ?>—<?php endif; ?>
+          </td>
+          <td><?= e($report['created_at']) ?></td>
+          <td><span class="pill"><?= e($statusLabels[$report['status']] ?? $report['status']) ?></span></td>
+          <td>
+            <form class="status-form" method="POST">
+              <input type="hidden" name="action" value="report_status" />
+              <input type="hidden" name="report_id" value="<?= (int) $report['id'] ?>" />
+              <select name="status">
+                <?php foreach ($statusLabels as $value => $label): ?>
+                  <option value="<?= e($value) ?>" <?= $report['status'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <button type="submit">حفظ</button>
+            </form>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+    <?php endif; ?>
+  </div>
+<?php endif; ?>
+</body>
+</html>
