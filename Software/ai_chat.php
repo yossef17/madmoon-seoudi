@@ -397,9 +397,10 @@ function gemini_attempt($message, $history, $cartContext, $apiKey, $model)
 
 function gemini_reply($message, $history, $cartContext, $apiKey, $configuredModel)
 {
-    /* النموذج المضبوط أولًا، وبعده بدائل حديثة لو القديم اتوقف أو حصته خلصت */
+    /* أحدث Flash مستقر أولًا، وبعده البديل الأخف، ثم المضبوط محليًا لو مختلف.
+       كده أي نموذج قديم غير متاح في config.local.php مش هيوقف المساعد. */
     $models = array_values(array_unique(array_filter([
-        $configuredModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash',
+        'gemini-3.8-flash', 'gemini-3.5-flash-lite', $configuredModel,
     ])));
     $last = ['ok' => false, 'status' => 0, 'error' => ''];
     foreach ($models as $model) {
@@ -464,7 +465,7 @@ foreach ((array) ($input['cart'] ?? []) as $line) {
 
 $localConfigFile = __DIR__ . '/config/config.local.php';
 $apiKey = '';
-$model = 'gemini-2.5-flash';
+$model = 'gemini-3.8-flash';
 if (file_exists($localConfigFile)) {
     $localConfig = include $localConfigFile;
     if (is_array($localConfig)) {
@@ -491,7 +492,7 @@ if ($apiKey !== '') {
     } elseif (in_array($status, [400, 401, 403], true)) {
         $error = 'مفتاح Gemini مش مقبول أو صلاحيته مش كاملة. راجع المفتاح في ملف الإعدادات المحلي على السيرفر وجرّب تاني.';
     } elseif ($status === 404) {
-        $error = 'نموذج Gemini المضبوط مش متاح. راجع اسم النموذج في ملف الإعدادات المحلي وجرّب تاني.';
+        $error = 'نماذج Gemini الحالية مش متاحة لحسابك دلوقتي. جرّب تاني بعد شوية.';
     } else {
         $error = 'حصلت مشكلة في الاتصال بالمساعد الذكي. جرّب تاني بعد شوية.';
     }

@@ -6,7 +6,8 @@
 return [
     // Gemini: من https://aistudio.google.com/apikey
     'gemini_api_key' => '',
-    'gemini_model'   => 'gemini-2.5-flash',
+    // أحدث Flash مستقر؛ لو بقى غير متاح الكود بيجرب gemini-3.5-flash-lite تلقائيًا.
+    'gemini_model'   => 'gemini-3.8-flash',
 
     // Google OAuth: من Google Cloud Console ← APIs & Services ← Credentials
     // ← Create OAuth client ID ← Web application

@@ -191,20 +191,34 @@ if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actio
     if (file_exists($localConfigFile) && function_exists('curl_init')) {
         $cfg = include $localConfigFile;
         $apiKey = is_array($cfg) ? trim((string)($cfg['gemini_api_key'] ?? '')) : '';
-        $model = is_array($cfg) && !empty($cfg['gemini_model']) ? (string)$cfg['gemini_model'] : 'gemini-2.0-flash';
+        $configuredModel = is_array($cfg) && !empty($cfg['gemini_model']) ? (string)$cfg['gemini_model'] : 'gemini-3.8-flash';
         if ($apiKey !== '') {
             $prompt = "أنت مساعد إدارة مخزون لمتجر «مضمون». لخّص الجرد التالي بالعربية البسيطة في نقاط قصيرة، واذكر أهم المخاطر وتوصيات إعادة طلب عملية. استخدم الأرقام دي بس وما تخترعش أي رقم:\n" . $facts;
-            $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
-            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_POST=>true,
-                CURLOPT_POSTFIELDS=>json_encode(['contents'=>[['parts'=>[['text'=>$prompt]]]],'generationConfig'=>['temperature'=>0.4,'maxOutputTokens'=>600]], JSON_UNESCAPED_UNICODE),
-                CURLOPT_HTTPHEADER=>['Content-Type: application/json','x-goog-api-key: '.$apiKey], CURLOPT_TIMEOUT=>25]);
-            $resp = curl_exec($ch);
-            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-            if ($resp !== false && $code >= 200 && $code < 300) {
-                $data = json_decode($resp, true);
-                $text = trim((string)($data['candidates'][0]['content']['parts'][0]['text'] ?? ''));
-                if ($text !== '') { $aiSummary = $text . "\n\n— الأرقام الأساسية:\n" . $facts; $aiMode = 'ملخص Gemini من بيانات الداتابيز الحقيقية'; }
+            /* أحدث Flash أولًا، ثم الأخف، ثم المضبوط محليًا لو مختلف */
+            $models = array_values(array_unique(array_filter([
+                'gemini-3.8-flash', 'gemini-3.5-flash-lite', $configuredModel,
+            ])));
+            foreach ($models as $model) {
+                $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
+                curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_POST=>true,
+                    CURLOPT_POSTFIELDS=>json_encode(['contents'=>[['parts'=>[['text'=>$prompt]]]],'generationConfig'=>['temperature'=>0.4,'maxOutputTokens'=>600]], JSON_UNESCAPED_UNICODE),
+                    CURLOPT_HTTPHEADER=>['Content-Type: application/json','x-goog-api-key: '.$apiKey], CURLOPT_TIMEOUT=>25]);
+                $resp = curl_exec($ch);
+                $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+                if ($resp !== false && $code >= 200 && $code < 300) {
+                    $data = json_decode($resp, true);
+                    $text = trim((string)($data['candidates'][0]['content']['parts'][0]['text'] ?? ''));
+                    if ($text !== '') {
+                        $aiSummary = $text . "\n\n— الأرقام الأساسية:\n" . $facts;
+                        $aiMode = 'ملخص Gemini من بيانات الداتابيز الحقيقية';
+                        break;
+                    }
+                }
+                /* مفتاح غلط/صلاحية: تجربة باقي النماذج مش هتفيد */
+                $decoded = json_decode((string)$resp, true);
+                $apiMessage = (string)($decoded['error']['message'] ?? '');
+                if (in_array($code, [400, 401, 403], true) && stripos($apiMessage, 'API key') !== false) break;
             }
         }
     }
