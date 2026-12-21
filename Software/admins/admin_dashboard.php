@@ -65,6 +65,7 @@ if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actio
     $category = trim((string) ($_POST['product_category'] ?? 'produce'));
     $unit = trim((string) ($_POST['product_unit'] ?? ''));
     $emoji = trim((string) ($_POST['product_emoji'] ?? '🛒')) ?: '🛒';
+    $imageUrl = trim((string) ($_POST['product_image_url'] ?? ''));
     $allowedCategories = ['dairy', 'bakery', 'meat', 'produce', 'drinks', 'cleaning'];
     if (!in_array($category, $allowedCategories, true)) {
         $category = 'produce';
@@ -74,9 +75,9 @@ if ($conn && $isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actio
     } else {
         $id = (int) (time() % 2000000000);
         $stmt = mysqli_prepare($conn,
-            "INSERT INTO product (id, name, price, old_price, category, unit, emoji, rating)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 4.7)");
-        mysqli_stmt_bind_param($stmt, "isddsss", $id, $name, $price, $oldPrice, $category, $unit, $emoji);
+            "INSERT INTO product (id, name, price, old_price, category, unit, emoji, rating, image_url)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 4.7, ?)");
+        mysqli_stmt_bind_param($stmt, "isddssss", $id, $name, $price, $oldPrice, $category, $unit, $emoji, $imageUrl);
         if (mysqli_stmt_execute($stmt)) {
             $message = 'تمت إضافة المنتج بنجاح ✅';
         } else {
@@ -141,24 +142,24 @@ function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة تحكم الأدمن | مضمون</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    body{font-family:"Cairo",sans-serif;background:#f7f2e7;color:#17251f;margin:0;padding:26px clamp(14px,4vw,44px)}
-    h1{color:#073b2a} h2{color:#073b2a;margin-top:34px}
-    .card{background:#fff;border:1px solid #e5dcc8;border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:0 10px 26px rgba(7,59,42,.08)}
+    body{font-family:"Tajawal",sans-serif;background:#f4f7f4;color:#17251f;margin:0;padding:26px clamp(14px,4vw,44px)}
+    h1{color:#0b462c} h2{color:#0b462c;margin-top:34px}
+    .card{background:#fff;border:1px solid #e3eae3;border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:0 10px 26px rgba(7,59,42,.08)}
     .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
-    .stat{background:#073b2a;color:#fff;border-radius:16px;padding:18px;text-align:center}
-    .stat strong{display:block;font-size:1.9rem;color:#e8cf8f}
-    label{display:block;font-weight:800;color:#073b2a;margin-bottom:13px}
-    input,select,textarea{width:100%;margin-top:6px;border:1.5px solid #e5dcc8;border-radius:11px;padding:11px 13px;font-family:inherit;font-size:1rem;background:#fffaf0;box-sizing:border-box}
+    .stat{background:#0b462c;color:#fff;border-radius:16px;padding:18px;text-align:center}
+    .stat strong{display:block;font-size:1.9rem;color:#43a047}
+    label{display:block;font-weight:800;color:#0b462c;margin-bottom:13px}
+    input,select,textarea{width:100%;margin-top:6px;border:1.5px solid #e3eae3;border-radius:11px;padding:11px 13px;font-family:inherit;font-size:1rem;background:#ffffff;box-sizing:border-box}
     .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-    button{background:#c9a24b;color:#052e21;border:0;border-radius:999px;padding:12px 28px;font-weight:900;font-family:inherit;font-size:1rem;cursor:pointer}
-    button:hover{background:#e8cf8f}
+    button{background:#0b462c;color:#fff;border:0;border-radius:999px;padding:12px 28px;font-weight:900;font-family:inherit;font-size:1rem;cursor:pointer}
+    button:hover{background:#27733a}
     table{width:100%;border-collapse:collapse;background:#fff}
-    th,td{border-bottom:1px solid #eee3cb;padding:11px;text-align:right;vertical-align:top}
-    th{background:#073b2a;color:#fff}
-    .pill{background:#e8cf8f;border-radius:999px;padding:3px 13px;font-weight:900;white-space:nowrap}
-    .msg{background:#e6f4ea;border:1px solid #0e7a4d;color:#073b2a;border-radius:13px;padding:13px 17px;font-weight:800}
+    th,td{border-bottom:1px solid #e3eae3;padding:11px;text-align:right;vertical-align:top}
+    th{background:#0b462c;color:#fff}
+    .pill{background:#e6f2e8;color:#0b462c;;border-radius:999px;padding:3px 13px;font-weight:900;white-space:nowrap}
+    .msg{background:#e6f4ea;border:1px solid #43a047;color:#0b462c;border-radius:13px;padding:13px 17px;font-weight:800}
     .err{background:#fdecea;border:1px solid #b3261e;color:#b3261e;border-radius:13px;padding:13px 17px;font-weight:800}
     .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
     .logout{color:#b3261e;font-weight:900;text-decoration:none}
@@ -217,7 +218,8 @@ function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8
           </select>
         </label>
         <label>الوحدة <input type="text" name="product_unit" placeholder="مثال: 500 جم" /></label>
-        <label>أيقونة (إيموجي) <input type="text" name="product_emoji" placeholder="🛒" maxlength="8" /></label>
+        <label>رابط صورة المنتج <input type="url" name="product_image_url" placeholder="https://…" maxlength="500" /></label>
+        <label>أيقونة احتياطية (إيموجي) <input type="text" name="product_emoji" placeholder="🛒" maxlength="8" /></label>
       </div>
       <button type="submit">إضافة المنتج</button>
     </form>

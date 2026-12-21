@@ -7,16 +7,15 @@
   <meta name="description" content="مضمون من سعودي: تسوق منتجات موثوقة بشارة ثقة، سعر مضمون، وتقارير متابعة برقم تذكرة، ومساعد تسوق ذكي." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="topbar">🚚 توصيل سريع داخل المدينة &nbsp;•&nbsp; 🛡️ كل منتج بشارة «مضمون» &nbsp;•&nbsp; ↩️ استبدال فوري لو فيه مشكلة</div>
+  <div class="topbar"><span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> التوصيل إلى: <strong>مدينتي</strong></span><span class="topbar-links"><a href="#report">تتبع طلب</a><a href="#report">مركز المساعدة</a><span>العربية</span></span></div>
 
   <header class="header" id="top">
     <a class="brand" href="#top" aria-label="مضمون سعودي">
-      <span class="brand-mark">✓</span>
-      <span class="brand-text"><strong>مضمون</strong><small>Seoudi Market • سعودي</small></span>
+      <img class="brand-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><span class="brand-text"><strong>مضمون</strong><small>Seoudi Market</small></span>
     </a>
     <nav class="main-nav" aria-label="التنقل الرئيسي">
       <a href="#categories">التصنيفات</a>
@@ -27,12 +26,12 @@
     </nav>
     <div class="header-actions">
       <label class="search-box">
-        <span aria-hidden="true">🔍</span>
+        <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
         <input id="search-input" type="search" placeholder="دوّر على منتج…" aria-label="بحث عن منتج" />
       </label>
-      <button class="icon-btn" id="fav-btn" type="button" title="المفضلة" aria-label="المفضلة">🤍<span class="count" id="fav-count">0</span></button>
-      <button class="icon-btn" id="cart-btn" type="button" title="السلة" aria-label="السلة">🛒<span class="count" id="cart-count">0</span></button>
-      <button class="account-btn" id="account-btn" type="button">👤 <span id="account-label">تسجيل الدخول</span></button>
+      <button class="icon-btn" id="fav-btn" type="button" title="المفضلة" aria-label="المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="count" id="fav-count">0</span></button>
+      <button class="icon-btn" id="cart-btn" type="button" title="السلة" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="count" id="cart-count">0</span></button>
+      <button class="account-btn" id="account-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> <span id="account-label">تسجيل الدخول</span></button>
     </div>
   </header>
 
@@ -40,12 +39,12 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero-text">
-        <span class="hero-badge">🛡️ العلامة المميزة: مضمون</span>
-        <h1>تسوق وانت مطمّن…<br />كل منتج <span class="gold">مضمون</span></h1>
+        <span class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> العلامة المميزة: مضمون</span>
+        <h1>تسوق وانت مطمّن…<br />كل منتج <span class="accent">مضمون</span></h1>
         <p>منتجات موثوقة بشارة ثقة، سعر مضمون، ولو لقيت أي مشكلة اعمل تقرير بصورة وخد رقم تذكرة وتابع حالته لحد ما تتحل. ومساعد التسوق الذكي يجهز لك طلباتك في ثواني.</p>
         <div class="hero-cta">
-          <a class="btn btn-gold" href="#deals">شوف عروض اليوم</a>
-          <button class="btn btn-outline" id="hero-chat-btn" type="button">🤖 جرّب مساعد التسوق</button>
+          <a class="btn btn-primary" href="#deals">شوف عروض اليوم</a>
+          <button class="btn btn-outline" id="hero-chat-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> جرّب مساعد التسوق</button>
         </div>
         <ul class="hero-stats">
           <li><strong>+500</strong><span>منتج موثوق</span></li>
@@ -53,14 +52,15 @@
           <li><strong>100%</strong><span>سعر مضمون</span></li>
         </ul>
       </div>
-      <div class="hero-card" aria-hidden="true">
-        <div class="hero-card-head"><span>🧺 سلة الأسبوع</span><span class="trust-badge">✓ مضمون</span></div>
-        <div class="hero-row"><span>🥛 لبن بلدي 1 لتر</span><strong>42 ج.م</strong></div>
-        <div class="hero-row"><span>🥚 بيض أحمر 30 بيضة</span><strong>75 ج.م</strong></div>
-        <div class="hero-row"><span>🍞 عيش بلدي 10 أرغفة</span><strong>25 ج.م</strong></div>
-        <div class="hero-row"><span>🧀 جبنة قريش 500 جم</span><strong>68 ج.م</strong></div>
-        <div class="hero-total"><span>الإجمالي بعد العروض</span><strong>210 ج.م</strong></div>
-        <p class="hero-note">🤖 المساعد الذكي: «جهزت لك طلبات الأسبوع على قد ميزانيتك»</p>
+      <div class="hero-media">
+        <img class="hero-photo" src="https://static.vecteezy.com/system/resources/previews/011/579/616/non_2x/supermarket-vegetables-view-free-photo.jpg" alt="خضار طازج في متجر سعودي" />
+        <div class="hero-float hero-float-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><div><strong>كل منتج مضمون</strong><span>فحص جودة وصلاحية قبل العرض</span></div></div>
+        <div class="hero-float hero-float-basket">
+          <div class="hero-float-head"><span>سلة الأسبوع</span><strong>210 ج.م</strong></div>
+          <div class="hero-float-row"><img src="https://static.vecteezy.com/system/resources/thumbnails/060/371/872/small/fresh-milk-in-a-glass-bottle-on-a-minimalistic-background-photo.jpeg" alt="" loading="lazy" /><span>لبن بلدي 1 لتر</span><strong>42 ج.م</strong></div>
+          <div class="hero-float-row"><img src="https://eggcellentquality.co.za/wp-content/uploads/2025/05/medium-tray-eggs.jpg" alt="" loading="lazy" /><span>بيض أحمر 30 بيضة</span><strong>75 ج.م</strong></div>
+          <div class="hero-float-row"><img src="https://a.storyblok.com/f/53624/2848x4288/b8b7035f5a/egypt-cairo_bread_unsplash_2848x4288.jpg/m/560x373" alt="" loading="lazy" /><span>عيش بلدي 10 أرغفة</span><strong>25 ج.م</strong></div>
+        </div>
       </div>
     </section>
 
@@ -73,7 +73,7 @@
     <!-- Deals -->
     <section class="section deals-section" id="deals">
       <div class="section-head row">
-        <div><h2>🔥 عروض اليوم</h2><p>خصومات حقيقية وسعر مضمون لحد نهاية اليوم</p></div>
+        <div><h2>عروض اليوم</h2><p>خصومات حقيقية وسعر مضمون لحد نهاية اليوم</p></div>
         <div class="countdown" aria-label="الوقت المتبقي على العروض">ينتهي خلال <strong id="countdown">--:--:--</strong></div>
       </div>
       <div class="deals-row" id="deals-row"></div>
@@ -91,10 +91,10 @@
     <section class="section madmoon-section" id="madmoon">
       <div class="section-head"><h2>ليه «مضمون»؟</h2><p>مش مجرد متجر… دي منظومة ثقة كاملة بينك وبين سعودي</p></div>
       <div class="features-grid">
-        <article class="feature"><span class="feature-icon">🛡️</span><h3>شارة ثقة على كل منتج</h3><p>كل منتج بيعدي بفحص جودة وتاريخ صلاحية قبل ما يتعرض، وعليه شارة «مضمون».</p></article>
-        <article class="feature"><span class="feature-icon">💰</span><h3>السعر مضمون</h3><p>لو لقيت نفس المنتج أرخص أو السعر اتغير بعد الطلب، بلّغنا وهنعدّل لك الفرق.</p></article>
-        <article class="feature"><span class="feature-icon">🎫</span><h3>تقرير برقم تذكرة</h3><p>مشكلة في منتج؟ اعمل تقرير بصورة في 30 ثانية وخد رقم تذكرة وتابع حالته خطوة بخطوة.</p></article>
-        <article class="feature"><span class="feature-icon">🤖</span><h3>مساعد تسوق ذكي</h3><p>قول له الوصفة أو الميزانية، وهو يجهز لك قايمة الطلبات ويضيفها للسلة.</p></article>
+        <article class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>شارة ثقة على كل منتج</h3><p>كل منتج بيعدي بفحص جودة وتاريخ صلاحية قبل ما يتعرض، وعليه شارة «مضمون».</p></article>
+        <article class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><h3>السعر مضمون</h3><p>لو لقيت نفس المنتج أرخص أو السعر اتغير بعد الطلب، بلّغنا وهنعدّل لك الفرق.</p></article>
+        <article class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><h3>تقرير برقم تذكرة</h3><p>مشكلة في منتج؟ اعمل تقرير بصورة في 30 ثانية وخد رقم تذكرة وتابع حالته خطوة بخطوة.</p></article>
+        <article class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span><h3>مساعد تسوق ذكي</h3><p>قول له الوصفة أو الميزانية، وهو يجهز لك قايمة الطلبات ويضيفها للسلة.</p></article>
       </div>
       <ol class="report-steps">
         <li><strong>1</strong><span>لاحظت مشكلة في منتج</span></li>
@@ -106,7 +106,7 @@
 
     <!-- Report center -->
     <section class="section report-section" id="report">
-      <div class="section-head"><h2>🎫 مركز التقارير</h2><p>بلغ عن أي مشكلة في منتج، وهنراجعها ونرد عليك برقم تذكرة للمتابعة</p></div>
+      <div class="section-head"><h2>مركز التقارير</h2><p>بلغ عن أي مشكلة في منتج، وهنراجعها ونرد عليك برقم تذكرة للمتابعة</p></div>
       <div class="report-wrap">
         <form class="report-form" id="report-form" enctype="multipart/form-data">
           <label>اسم المنتج *
@@ -125,9 +125,9 @@
           </div>
           <label class="upload-box" id="upload-box">
             <input name="evidence" id="report-evidence" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-            <span id="upload-label">📷 ارفع صورة كدليل (اختياري) — JPG أو PNG لحد 5 ميجا</span>
+            <span id="upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> ارفع صورة كدليل (اختياري) — JPG أو PNG لحد 5 ميجا</span>
           </label>
-          <button class="btn btn-gold btn-block" type="submit" id="report-submit">إرسال التقرير</button>
+          <button class="btn btn-primary btn-block" type="submit" id="report-submit">إرسال التقرير</button>
           <p class="form-error" id="report-error" role="alert" hidden></p>
         </form>
         <aside class="report-status" id="report-status">
@@ -156,10 +156,10 @@
 
   <footer class="footer">
     <div class="footer-grid">
-      <div><strong class="footer-brand">✓ مضمون — سعودي</strong><p>تسوق بثقة من سنة 1938. منتج مضمون، سعر مضمون، وحقك مضمون.</p></div>
+      <div><img class="footer-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><strong class="footer-brand">مضمون — سعودي</strong><p>تسوق بثقة من سنة 1938. منتج مضمون، سعر مضمون، وحقك مضمون.</p></div>
       <div><h4>تسوق</h4><a href="#categories">التصنيفات</a><a href="#deals">عروض اليوم</a><a href="#shop">كل المنتجات</a></div>
       <div><h4>الثقة</h4><a href="#madmoon">ليه مضمون؟</a><a href="#report">مركز التقارير</a><a href="#report">متابعة تذكرة</a></div>
-      <div><h4>تواصل</h4><p>📞 19380</p><p>✉️ support@madmoon.local</p><p>🕘 يوميًا 8 صباحًا – 12 منتصف الليل</p></div>
+      <div><h4>تواصل</h4><p>الخط الساخن: 19380</p><p>support@madmoon.local</p><p>يوميًا 8 صباحًا – 12 منتصف الليل</p></div>
     </div>
     <p class="copyright">© <span id="year"></span> Madmoon / Seoudi Market — مشروع أكاديمي</p>
   </footer>
@@ -167,14 +167,14 @@
   <!-- Cart drawer -->
   <div class="overlay" id="overlay" hidden></div>
   <aside class="drawer" id="cart-drawer" aria-label="سلة التسوق" aria-hidden="true">
-    <div class="drawer-head"><h3>🛒 سلة التسوق</h3><button class="close-btn" id="cart-close" type="button" aria-label="إغلاق السلة">✕</button></div>
+    <div class="drawer-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> سلة التسوق</h3><button class="close-btn" id="cart-close" type="button" aria-label="إغلاق السلة">✕</button></div>
     <div class="drawer-body" id="cart-items"></div>
     <div class="drawer-foot">
       <div class="cart-line"><span>المجموع الفرعي</span><strong id="cart-subtotal">0 ج.م</strong></div>
       <div class="cart-line"><span>التوصيل</span><strong id="cart-delivery">0 ج.م</strong></div>
       <div class="cart-line total"><span>الإجمالي</span><strong id="cart-total">0 ج.م</strong></div>
-      <button class="btn btn-gold btn-block" id="checkout-btn" type="button">تأكيد الطلب</button>
-      <p class="muted small">🛡️ طلبك مضمون: استبدال فوري لو أي منتج فيه مشكلة.</p>
+      <button class="btn btn-primary btn-block" id="checkout-btn" type="button">تأكيد الطلب</button>
+      <p class="muted small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> طلبك مضمون: استبدال فوري لو أي منتج فيه مشكلة.</p>
     </div>
   </aside>
 
@@ -182,7 +182,7 @@
   <div class="modal" id="auth-modal" hidden role="dialog" aria-modal="true" aria-label="الحساب">
     <div class="modal-card">
       <button class="close-btn modal-close" id="auth-close" type="button" aria-label="إغلاق">✕</button>
-      <div class="brand center"><span class="brand-mark">✓</span><span class="brand-text"><strong>مضمون</strong><small>أهلًا بيك في سعودي</small></span></div>
+      <div class="brand center"><img class="brand-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><span class="brand-text"><strong>مضمون</strong><small>أهلًا بيك في سعودي</small></span></div>
       <div class="auth-tabs">
         <button type="button" class="auth-tab is-active" data-auth-tab="login">تسجيل الدخول</button>
         <button type="button" class="auth-tab" data-auth-tab="register">حساب جديد</button>
@@ -197,7 +197,7 @@
         <label>كلمة المرور
           <input id="auth-password" type="password" placeholder="••••••••" required minlength="6" autocomplete="current-password" />
         </label>
-        <button class="btn btn-gold btn-block" type="submit" id="auth-submit">دخول</button>
+        <button class="btn btn-primary btn-block" type="submit" id="auth-submit">دخول</button>
         <p class="form-error" id="auth-error" role="alert" hidden></p>
       </form>
       <div id="auth-logged" hidden>
@@ -208,22 +208,22 @@
   </div>
 
   <!-- AI chat -->
-  <button class="chat-fab" id="chat-fab" type="button" aria-label="فتح مساعد التسوق الذكي">🤖<span>مساعد التسوق</span></button>
+  <button class="chat-fab" id="chat-fab" type="button" aria-label="فتح مساعد التسوق الذكي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>مساعد التسوق</span></button>
   <section class="chat-panel" id="chat-panel" aria-label="مساعد التسوق الذكي" aria-hidden="true">
     <div class="chat-head">
-      <div><strong>🤖 مساعد التسوق الذكي</strong><small>قولّي الوصفة أو الميزانية وأنا أجهز لك الطلب</small></div>
+      <div><strong>مساعد التسوق الذكي</strong><small>قولّي الوصفة أو الميزانية وأنا أجهز لك الطلب</small></div>
       <button class="close-btn light" id="chat-close" type="button" aria-label="إغلاق الشات">✕</button>
     </div>
     <div class="chat-messages" id="chat-messages"></div>
     <div class="chat-suggestions" id="chat-suggestions">
-      <button type="button" data-chat-suggest="عايز مقادير مكرونة بشاميل">🍝 مقادير بشاميل</button>
-      <button type="button" data-chat-suggest="معايا 500 جنيه، رتبلي طلبات الأسبوع">💰 طلبات بـ500 جنيه</button>
-      <button type="button" data-chat-suggest="عايز أبلغ عن مشكلة في منتج">🎫 الإبلاغ عن مشكلة</button>
-      <button type="button" data-chat-suggest="بدور على جبنة">🧀 بدور على جبنة</button>
+      <button type="button" data-chat-suggest="عايز مقادير مكرونة بشاميل">مقادير بشاميل</button>
+      <button type="button" data-chat-suggest="معايا 500 جنيه، رتبلي طلبات الأسبوع">طلبات بـ500 جنيه</button>
+      <button type="button" data-chat-suggest="عايز أبلغ عن مشكلة في منتج">الإبلاغ عن مشكلة</button>
+      <button type="button" data-chat-suggest="بدور على جبنة">بدور على جبنة</button>
     </div>
     <form class="chat-form" id="chat-form">
       <input id="chat-input" type="text" placeholder="اكتب طلبك هنا…" aria-label="رسالتك للمساعد" maxlength="500" />
-      <button class="btn btn-gold" type="submit">إرسال</button>
+      <button class="btn btn-primary" type="submit">إرسال</button>
     </form>
   </section>
 

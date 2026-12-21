@@ -22,8 +22,7 @@ function get_product_details($product)
     global $conn;
     if (!$conn) return null;
     $stmt = mysqli_prepare($conn,
-        "SELECT id, name, price, old_price, category, unit, emoji, rating
-         FROM product WHERE name = ? OR id = ? LIMIT 1");
+        "SELECT * FROM product WHERE name = ? OR id = ? LIMIT 1");
     $id = (int) $product;
     mysqli_stmt_bind_param($stmt, "si", $product, $id);
     mysqli_stmt_execute($stmt);
@@ -39,8 +38,7 @@ function get_all_products()
     global $conn;
     if (!$conn) return [];
     $result = mysqli_query($conn,
-        "SELECT id, name, price, old_price, category, unit, emoji, rating
-         FROM product ORDER BY id ASC");
+        "SELECT * FROM product ORDER BY id ASC");
     $products = [];
     if ($result) {
         while ($row = mysqli_fetch_assoc($result)) {
@@ -48,6 +46,7 @@ function get_all_products()
             $row['price'] = (float) $row['price'];
             $row['old_price'] = (float) ($row['old_price'] ?? 0);
             $row['rating'] = (float) ($row['rating'] ?? 4.7);
+            $row['image_url'] = $row['image_url'] ?? '';
             $products[] = $row;
         }
     }
@@ -61,8 +60,7 @@ function search_products($term)
     if (!$conn) return [];
     $like = '%' . $term . '%';
     $stmt = mysqli_prepare($conn,
-        "SELECT id, name, price, old_price, category, unit, emoji, rating
-         FROM product WHERE name LIKE ? ORDER BY id ASC");
+        "SELECT * FROM product WHERE name LIKE ? ORDER BY id ASC");
     mysqli_stmt_bind_param($stmt, "s", $like);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
@@ -73,6 +71,7 @@ function search_products($term)
             $row['price'] = (float) $row['price'];
             $row['old_price'] = (float) ($row['old_price'] ?? 0);
             $row['rating'] = (float) ($row['rating'] ?? 4.7);
+            $row['image_url'] = $row['image_url'] ?? '';
             $products[] = $row;
         }
     }
