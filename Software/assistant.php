@@ -419,7 +419,21 @@ function gemini_reply($message, $history, $cartContext, $apiKey, $configuredMode
 /* ---- تنفيذ الطلب ---- */
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) $input = $_POST;
-$message = trim((string) ($input['message'] ?? ''));
+$message = trim((string) ($input['m'] ?? $input['message'] ?? ($_GET['q'] ?? '')));
+if (str_starts_with($message, 'b64_')) {
+    $decoded = base64_decode(strtr(substr($message, 4), '-_', '+/'), true);
+    if ($decoded !== false) $message = trim($decoded);
+}
+
+if (isset($_GET['ping'])) {
+    $cfgFile = __DIR__ . '/config/config.local.php';
+    $cfg = file_exists($cfgFile) ? include $cfgFile : [];
+    json_response(['ok' => true, 'ping' => true,
+        'has_key' => is_array($cfg) && !empty($cfg['gemini_api_key']),
+        'model' => is_array($cfg) ? ($cfg['gemini_model'] ?? null) : null,
+        'curl' => function_exists('curl_init'),
+        'db_products' => count(db_catalogue())]);
+}
 
 if ($message === '') {
     json_response(['ok' => false, 'error' => 'اكتب رسالتك الأول'], 422);
@@ -430,7 +444,7 @@ if (mb_strlen($message) > 2000) {
 
 /* سياق المحادثة: آخر 12 رسالة، بأدوار صحيحة ونصوص محدودة */
 $history = [];
-foreach ((array) ($input['history'] ?? []) as $turn) {
+foreach ((array) ($input['h'] ?? $input['history'] ?? []) as $turn) {
     $role = ($turn['role'] ?? '') === 'model' ? 'model' : 'user';
     $text = trim((string) ($turn['text'] ?? ''));
     if ($text === '') continue;
@@ -456,7 +470,7 @@ if ($cleanHistory && end($cleanHistory)['role'] === 'user') {
 $cartContext = [];
 $byId = [];
 foreach (live_catalogue() as $p) $byId[(int) $p['id']] = $p;
-foreach ((array) ($input['cart'] ?? []) as $line) {
+foreach ((array) ($input['c'] ?? $input['cart'] ?? []) as $line) {
     $id = (int) ($line['id'] ?? 0);
     if (!isset($byId[$id])) continue;
     $cartContext[] = ['name' => $byId[$id]['name'], 'price' => $byId[$id]['price'],

@@ -1,5 +1,5 @@
 /* Madmoon PWA: كاش أساسي آمن للواجهة فقط، من غير كاش لبيانات الحساب أو الطلبات */
-const CACHE = 'madmoon-v9';
+const CACHE = 'madmoon-v12';
 const CORE = ['./', './index.html', './styles.css', './app.js', './manifest.json'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));

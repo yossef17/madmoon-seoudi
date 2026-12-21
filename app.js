@@ -864,15 +864,8 @@ async function sendChat(message, options = {}) {
   }
   const typing = addMessage('', 'bot', [], { typing: true });
   try {
-    const res = await fetch('Software/assistant.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message,
-        history: chatHistory.slice(0, -1).slice(-12),
-        cart: Object.entries(cart).map(([id, qty]) => ({ id: Number(id), qty })),
-      }),
-    });
+    const encoded = 'b64_' + btoa(String.fromCharCode(...new TextEncoder().encode(message))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const res = await fetch('Software/assistant.php?q=' + encoded);
     const data = await res.json().catch(() => null);
     typing.remove();
     if (!data) throw new Error('المساعد ما ردش بصيغة مفهومة. جرّب تاني.');
@@ -1957,3 +1950,28 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !win
     navigator.serviceWorker.register('sw.js').catch(() => { /* اختياري */ });
   });
 }
+
+// نافذة المساعد قابلة للسحب من الشريط العلوي
+(function () {
+  const panel = document.querySelector('.chat-panel');
+  const head = document.querySelector('.chat-head');
+  if (!panel || !head) return;
+  head.style.cursor = 'move';
+  head.style.touchAction = 'none';
+  let startX, startY, startLeft, startTop, dragging = false;
+  head.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const r = panel.getBoundingClientRect();
+    dragging = true; startX = e.clientX; startY = e.clientY; startLeft = r.left; startTop = r.top;
+    panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px';
+    panel.style.right = 'auto'; panel.style.bottom = 'auto'; panel.style.insetInlineEnd = 'auto';
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const r = panel.getBoundingClientRect();
+    panel.style.left = Math.min(Math.max(0, startLeft + e.clientX - startX), innerWidth - r.width) + 'px';
+    panel.style.top = Math.min(Math.max(0, startTop + e.clientY - startY), innerHeight - 60) + 'px';
+  });
+  head.addEventListener('pointerup', () => { dragging = false; });
+})();
