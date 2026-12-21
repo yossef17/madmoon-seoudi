@@ -521,3 +521,30 @@ section[id]{scroll-margin-top:104px}
 .section-head p{max-width:640px;line-height:1.7}
 @media(max-width:860px){.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}}
 @media(max-width:620px){.product-visual{min-height:128px}.hero-stats{gap:14px 16px}.hero-stats strong{font-size:1.18rem}}
+
+/* ===== v8: مساعد دائري حي + شات أنضف + ترحيب أنيق + تقدم التوصيل المجاني ===== */
+.chat-fab{flex-direction:column;gap:5px;background:transparent;box-shadow:none;padding:0;border-radius:0;bottom:20px;inset-inline-end:20px}
+.chat-fab:hover{background:transparent}
+.chat-fab-circle{position:relative;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#27733a,#0b462c);color:#fff;display:grid;place-items:center;box-shadow:0 14px 32px rgba(11,70,44,.38),inset 0 1px 0 rgba(255,255,255,.25);animation:fab-float 3.2s ease-in-out infinite;transition:transform .25s ease}
+.chat-fab-circle svg{width:29px;height:29px}
+.chat-fab:hover .chat-fab-circle{transform:scale(1.07)}
+.chat-fab-dot{position:absolute;top:3px;inset-inline-end:3px;width:13px;height:13px;border-radius:50%;background:#7ee08f;border:2.5px solid #fff;animation:fab-pulse 2s ease-in-out infinite}
+.chat-fab-label{font-size:.82rem;font-weight:900;color:var(--brand);background:var(--surface,#fff);padding:2px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(7,59,42,.16)}
+@keyframes fab-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes fab-pulse{0%,100%{box-shadow:0 0 0 0 rgba(126,224,143,.55)}50%{box-shadow:0 0 0 6px rgba(126,224,143,0)}}
+.chat-panel{border-radius:22px;border:1px solid var(--border)}
+.chat-head-info{display:flex;align-items:center;gap:11px}
+.chat-avatar{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:1.15rem;flex:none}
+.chat-suggestions[hidden]{display:none!important}
+.toast-mini{font-size:.88rem;font-weight:700;padding:9px 20px;border-radius:999px;bottom:20px}
+.welcome-msg{font-size:.95rem;font-weight:700}
+.ship-progress{background:var(--primary-soft);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.ship-progress p{margin:0 0 8px;font-size:.88rem;font-weight:800;color:var(--brand)}
+.ship-bar{height:8px;border-radius:999px;background:rgba(11,70,44,.14);overflow:hidden}
+.ship-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#43a047,#27733a);transition:width .45s ease}
+[data-theme="dark"] .chat-fab-label{background:#1c2f22;color:#bfe6c8}
+[data-theme="dark"] .ship-progress p{color:#bfe6c8}
+@media(max-width:620px){.chat-fab{bottom:14px;inset-inline-end:14px}.chat-fab-circle{width:56px;height:56px}.chat-fab-label{font-size:.76rem;padding:1px 11px}.chat-panel{inset-inline:8px;width:auto;bottom:8px;height:min(640px,calc(100dvh - 16px))}}
+@media (prefers-reduced-motion:reduce){.chat-fab-circle,.chat-fab-dot{animation:none!important}.ship-bar span{transition:none}}
+.chat-fab .chat-fab-circle{display:grid}
+.chat-fab .chat-fab-label{display:block}

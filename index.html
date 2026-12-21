@@ -236,11 +236,11 @@
 
   <footer class="footer">
     <div class="footer-grid">
-      <div><img class="footer-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><strong class="footer-brand">مضمون — سعودي</strong><p>تسوق بثقة من سنة 1938. منتج مضمون، سعر مضمون، وحقك مضمون.</p></div>
+      <div><img class="footer-logo" src="assets/logo-splash.png" alt="Seoudi سعودي" /><strong class="footer-brand">مضمون — سعودي</strong><p>منتج مضمون، سعر واضح، وحقك محفوظ بتقرير وتذكرة متابعة.</p></div>
       <div><h4>تسوق</h4><a href="#categories">التصنيفات</a><a href="#deals">عروض اليوم</a><a href="#shop">كل المنتجات</a></div>
       <div><h4>الثقة</h4><a href="#madmoon">ليه مضمون؟</a><a href="#report">مركز التقارير</a><a href="#report">متابعة تذكرة</a></div>
       <div><h4>الإدارة</h4><a href="Software/admins/admin_dashboard.php">لوحة التحكم</a><a href="#track-order">تتبع طلب</a></div>
-      <div><h4>تواصل</h4><p>الخط الساخن: 19380</p><p>support@madmoon.local</p><p>يوميًا 8 صباحًا – 12 منتصف الليل</p></div>
+      <div><h4>خدماتنا</h4><p>توصيل مجاني للطلبات فوق 300 ج.م</p><p>الدفع عند الاستلام</p><p>الدعم والتقارير من داخل الموقع برقم تذكرة</p></div>
     </div>
     <p class="copyright">© <span id="year"></span> Madmoon / Seoudi Market — مشروع أكاديمي</p>
   </footer>
@@ -255,6 +255,7 @@
       <div id="cart-suggest-items"></div>
     </div>
     <div class="drawer-foot">
+      <div class="ship-progress" id="ship-progress" hidden><p id="ship-progress-text"></p><div class="ship-bar"><span id="ship-bar-fill"></span></div></div>
       <form class="coupon-form" id="coupon-form">
         <input id="coupon-input" type="text" placeholder="كوبون الخصم (جرّب MADMOON10)" aria-label="كوبون الخصم" />
         <button class="btn btn-outline-dark" type="submit">تطبيق</button>
@@ -404,10 +405,10 @@
   </div>
 
   <!-- AI chat -->
-  <button class="chat-fab" id="chat-fab" type="button" aria-label="فتح مساعد التسوق الذكي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>مساعد التسوق</span></button>
+  <button class="chat-fab" id="chat-fab" type="button" aria-label="فتح مساعد التسوق الذكي"><span class="chat-fab-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><i class="chat-fab-dot" aria-hidden="true"></i></span><span class="chat-fab-label">مساعدك</span></button>
   <section class="chat-panel" id="chat-panel" aria-label="مساعد التسوق الذكي" aria-hidden="true">
     <div class="chat-head">
-      <div><strong>مساعد التسوق الذكي</strong><small>قولّي الوصفة أو الميزانية وأنا أجهز لك الطلب</small></div>
+      <div class="chat-head-info"><span class="chat-avatar" aria-hidden="true">✦</span><div><strong>مساعدك الذكي</strong><small>وصفة، ميزانية، أو منتج بتدور عليه — أنا معاك</small></div></div>
       <button class="close-btn light" id="tts-toggle" type="button" aria-label="تشغيل الرد الصوتي" title="الرد الصوتي">🔇</button>
       <button class="close-btn light" id="chat-close" type="button" aria-label="إغلاق الشات">✕</button>
     </div>

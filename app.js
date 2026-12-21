@@ -133,7 +133,7 @@ function saveJSON(key, value) { localStorage.setItem(key, JSON.stringify(value))
 
 let toastTimer;
 function hideToast() { $('#toast').hidden = true; clearTimeout(toastTimer); }
-function toast(message, product = null) {
+function toast(message, product = null, mini = false) {
   const el = $('#toast');
   clearTimeout(toastTimer);
   if (product) {
@@ -147,11 +147,11 @@ function toast(message, product = null) {
     el.onclick = e => { if (!e.target.closest('button')) { hideToast(); openCart(); } };
   } else {
     el.textContent = message;
-    el.classList.remove('toast-rich');
+    el.classList.remove('toast-rich'); el.classList.toggle('toast-mini', !!mini);
     el.onclick = null;
   }
   el.hidden = false;
-  toastTimer = setTimeout(hideToast, product ? 5500 : 3200);
+  toastTimer = setTimeout(hideToast, product ? 5500 : (mini ? 2600 : 3200));
 }
 
 /* ============ تحميل المنتجات من الباك إند ============ */
@@ -333,6 +333,16 @@ function renderCart() {
   $('#points-line').textContent = t.subtotal > 0
     ? `هتكسب ${Math.floor(t.total / 10)} نقطة ولاء من الطلب ده${loyaltyPoints ? ` • رصيدك الحالي ${loyaltyPoints} نقطة` : ''}`
     : (loyaltyPoints ? `رصيد نقاط الولاء: ${loyaltyPoints} نقطة` : '');
+  const ship = $('#ship-progress');
+  if (ship) {
+    const afterDiscount = Math.max(0, t.subtotal - (t.couponDiscount || 0));
+    ship.hidden = t.subtotal <= 0;
+    const pct = Math.min(100, Math.round(afterDiscount / 300 * 100));
+    $('#ship-bar-fill').style.width = pct + '%';
+    $('#ship-progress-text').textContent = afterDiscount >= 300
+      ? 'مبروك، التوصيل بقى مجاني لطلبك'
+      : `فاضل ${money(300 - afterDiscount)} وتوصيلك يبقى مجاني`;
+  }
   renderCartSuggestions();
   renderCounts();
 }
@@ -543,7 +553,7 @@ function authDone(user) {
   saveJSON('madmoon_user', currentUser);
   renderAccount();
   openAuth();
-  toast(`أهلًا بيك يا ${currentUser.name.split(' ')[0]} في مضمون`);
+  toast(`أهلًا بيك يا ${currentUser.name.split(' ')[0]} في مضمون`, null, true);
 }
 
 async function submitLogin(event) {
@@ -704,6 +714,7 @@ function localChatFallback(message) {
 }
 
 async function sendChat(message) {
+  const _sug = $('#chat-suggestions'); if (_sug) _sug.hidden = true;
   addMessage(message, 'user');
   const orderMatch = message.toUpperCase().match(/ORD-[A-Z0-9]{4,}/);
   if (orderMatch) {
@@ -777,16 +788,57 @@ function renderRecently() {
   $('#recently-row').innerHTML = items.map(productCard).join('');
 }
 
+/* اقتراحات مكملة حقيقية: قواعد تكامل بالاسم، مش عشوائي */
+const PAIR_RULES = [
+  [/زبادي|رايب/, ['موز','مانجو','عنب','تفاح','عيش بلدي']],
+  [/لبن(?! بالشوكولاتة)/, ['بقسماط','كرواسون','شاي','قهوة','كيك']],
+  [/جبنة|قريش|رومي|موزاريلا/, ['عيش بلدي','توست','خيار','طماطم']],
+  [/بيض/, ['عيش بلدي','جبنة قريش','لبن بلدي']],
+  [/عيش|توست|فينو/, ['جبنة قريش','بيض أحمر','زبادي بلدي']],
+  [/مكرونة/, ['موزاريلا','كريمة طبخ','لحم مفروم','طماطم']],
+  [/لحم|كفتة|برجر|سجق|كبدة|ريش/, ['عيش بلدي','طماطم','بصل','بطاطس']],
+  [/دجاج|أوراك|صدور/, ['أرز مصري','بطاطس','ليمون']],
+  [/أرز/, ['صدور دجاج','لحم بقري','جزر']],
+  [/طماطم|خيار/, ['جبنة قريش','عيش بلدي','ليمون']],
+  [/بطاطس/, ['كفتة','صدور دجاج','لحم مفروم']],
+  [/قهوة/, ['سكر أبيض','بسكويت','لبن بلدي']],
+  [/شاي/, ['سكر أبيض','بسكويت','كيك فانيليا']],
+  [/كيك|بسكويت|كرواسون|باتيه/, ['شاي أسود','قهوة عربي','لبن بلدي']],
+  [/عصير|كولا|مشروب غازي/, ['كيك فانيليا','بسكويت شاي']],
+  [/مسحوق غسيل/, ['مطهر أرضيات','كلور']],
+  [/صابون سائل/, ['مناديل ورقية','كلور']],
+  [/كلور|مطهر/, ['مناديل ورقية','صابون سائل']],
+  [/سكر/, ['شاي أسود','قهوة عربي']],
+  [/دقيق/, ['بيض أحمر','لبن بلدي','زبدة بلدي','سكر أبيض']],
+  [/سمن|زبدة/, ['دقيق أبيض','بيض أحمر']],
+  [/موز|مانجو|برتقال|تفاح|عنب/, ['زبادي بلدي','عصير']],
+  [/بصل|ثوم/, ['طماطم بلدي','بطاطس تحمير']],
+  [/ليمون/, ['صدور دجاج','خيار بلدي']],
+];
+function cartComplements(limit = 3) {
+  const cartItems = Object.keys(cart).map(id => byId(id)).filter(Boolean);
+  const inCart = new Set(Object.keys(cart).map(String));
+  const found = new Map();
+  cartItems.forEach(item => {
+    PAIR_RULES.forEach(([pattern, wants]) => {
+      if (!pattern.test(item.name)) return;
+      wants.forEach(want => {
+        const cand = products.find(p => p.name.includes(want) && !inCart.has(String(p.id)) && (p.stock === undefined || p.stock > 0));
+        if (cand && !found.has(String(cand.id))) found.set(String(cand.id), { product: cand, reason: `بيكمل مع ${item.name}` });
+      });
+    });
+  });
+  return [...found.values()].slice(0, limit);
+}
 function renderCartSuggestions() {
   const box = $('#cart-suggest');
   if (!box) return;
-  const hasItems = Object.keys(cart).length > 0;
-  const suggestions = hasItems ? recommendedProducts(3) : [];
+  const suggestions = cartComplements(3);
   box.hidden = !suggestions.length;
-  $('#cart-suggest-items').innerHTML = suggestions.map(p => `
+  $('#cart-suggest-items').innerHTML = suggestions.map(({ product: p, reason }) => `
     <div class="suggest-row">
       ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
-      <span>${escapeHTML(p.name)}<br /><small>${money(p.price)}</small></span>
+      <span>${escapeHTML(p.name)}<br /><small>${money(p.price)} • ${escapeHTML(reason)}</small></span>
       <button type="button" data-add="${p.id}">أضف</button>
     </div>`).join('');
 }
@@ -1385,7 +1437,7 @@ document.querySelectorAll('[data-auth-switch]').forEach(t => t.addEventListener(
 $('#login-form').addEventListener('submit', submitLogin);
 $('#register-form').addEventListener('submit', submitRegister);
 $('#forgot-btn').addEventListener('click', () =>
-  toast('استعادة كلمة المرور غير مفعّلة في النسخة الأكاديمية — تواصل مع خدمة العملاء 19380'));
+  toast('استعادة كلمة المرور غير مفعّلة في النسخة الأكاديمية — استخدم مركز التقارير داخل الموقع لأي مساعدة'));
 $('#logout-btn').addEventListener('click', logout);
 
 $('#report-form').addEventListener('submit', submitReport);
@@ -1408,6 +1460,11 @@ $('#chat-form').addEventListener('submit', e => {
 });
 document.querySelectorAll('[data-chat-suggest]').forEach(btn =>
   btn.addEventListener('click', () => sendChat(btn.dataset.chatSuggest)));
+/* الاقتراحات تختفي أول ما تبدأ تكتب، ما تزحمش مربع الكتابة */
+$('#chat-input').addEventListener('input', e => {
+  const box = $('#chat-suggestions');
+  if (box) box.hidden = e.target.value.trim().length > 0 || chatOpened && $('#chat-messages').children.length > 1;
+});
 
 $('#sort-select').addEventListener('change', e => { sortMode = e.target.value; visibleCount = 16; renderProducts(); });
 $('#load-more-btn').addEventListener('click', () => { visibleCount += 16; renderProducts(); });
@@ -1501,7 +1558,7 @@ loadProducts();
       currentUser = data.user;
       saveJSON('madmoon_user', currentUser);
       renderAccount();
-      toast(`أهلًا بيك يا ${currentUser.name.split(' ')[0]}، دخلت بحساب Google بنجاح`);
+      toast(`أهلًا بيك يا ${currentUser.name.split(' ')[0]}، دخلت بحساب Google بنجاح`, null, true);
     } else {
       toast('تم الدخول بـGoogle، حدّث الصفحة لو اسمك ما ظهرش');
     }
@@ -1548,14 +1605,14 @@ loadProducts();
     'بلغ عن أي مشكلة في منتج، وهنراجعها ونرد عليك برقم تذكرة للمتابعة':'Report any product issue and track it with a ticket number',
     'اسم المنتج *':'Product name *','مثال: بيض أحمر 30 بيضة':'e.g. Red eggs ×30','وصف المشكلة *':'Problem description *','اكتب المشكلة بالتفصيل: تاريخ الصلاحية، حالة المنتج، امتى اشتريته…':'Describe it: expiry date, condition, when you bought it…','اسمك (اختياري)':'Your name (optional)','الاسم':'Name','رقم الموبايل (اختياري)':'Mobile (optional)','ارفع صورة كدليل (اختياري) — JPG أو PNG لحد 5 ميجا':'Upload evidence photo (optional) — JPG/PNG up to 5MB','إرسال التقرير':'Send Report','جارٍ الإرسال…':'Sending…',
     'متابعة تقرير':'Track a Report','بعد إرسال التقرير هيظهر لك رقم التذكرة هنا، وتقدر تتابع حالته في أي وقت.':'Your ticket number appears here after sending.','رقم التذكرة':'Ticket number','قيد المراجعة':'Under review','تم استلام التقرير':'Report received','قيد المراجعة من فريق الجودة':'Quality team reviewing','اتخاذ قرار: استبدال أو رد قيمة':'Decision: replacement or refund','إغلاق التذكرة':'Ticket closed','رقم التذكرة MD-…':'Ticket MD-…','استعلام':'Check',
-    'تسوق بثقة من سنة 1938. منتج مضمون، سعر مضمون، وحقك مضمون.':'Shopping with trust since 1938. Guaranteed product, price and rights.','تسوق':'Shop','الثقة':'Trust','متابعة تذكرة':'Track a ticket','تواصل':'Contact','الخط الساخن: 19380':'Hotline: 19380','يوميًا 8 صباحًا – 12 منتصف الليل':'Daily 8 AM – 12 AM','مشروع أكاديمي':'Academic project',
+    'منتج مضمون، سعر واضح، وحقك محفوظ بتقرير وتذكرة متابعة.':'Guaranteed products, clear prices, and your rights protected with a tracked report.','تسوق':'Shop','الثقة':'Trust','متابعة تذكرة':'Track a ticket','خدماتنا':'Our services','توصيل مجاني للطلبات فوق 300 ج.م':'Free delivery on orders over EGP 300','الدفع عند الاستلام':'Cash on delivery','الدعم والتقارير من داخل الموقع برقم تذكرة':'Support & reports inside the site with a ticket number','مشروع أكاديمي':'Academic project',
     'سلة التسوق':'Shopping Cart','إغلاق السلة':'Close cart','نكمل سلتك؟ منتجات مكملة لطلبك':'Complete your basket?','كوبون الخصم (جرّب MADMOON10)':'Coupon (try MADMOON10)','تطبيق':'Apply','المجموع الفرعي':'Subtotal','وفّرت بالعروض والكوبون':'You saved with deals & coupon','التوصيل':'Delivery','الإجمالي':'Total','إتمام الطلب':'Checkout','طلبك مضمون: استبدال فوري لو أي منتج فيه مشكلة.':'Guaranteed order: instant replacement if anything is wrong.','مجاني':'Free',
     'الحساب':'Account','إغلاق':'Close','سجّل دخولك وكمل تسوقك بثقة':'Log in and keep shopping with confidence','رقم الهاتف أو البريد الإلكتروني *':'Phone or email *','كلمة المرور *':'Password *','تذكرني':'Remember me','نسيت كلمة المرور؟':'Forgot password?','تسجيل الدخول ←':'Log In','أو':'or','الدخول باستخدام Google':'Continue with Google','اعمل حسابك في ثواني واستمتع بعروض ونقاط ولاء وطلبات أسرع.':'Create your account in seconds for offers, loyalty points and faster orders.','إنشاء حساب جديد':'Create Account',
     'منتجات طازجة مضمونة الجودة، توصل لحد باب بيتك.':'Fresh guaranteed groceries, delivered to your door.','انضم لعيلة مضمون وابدأ التسوق بثقة':'Join the Madmoon family','الاسم بالكامل *':'Full name *','اسمك':'Your name','البريد الإلكتروني *':'Email *','رقم الهاتف (اختياري)':'Phone (optional)','6 حروف على الأقل':'At least 6 characters','تأكيد كلمة المرور *':'Confirm password *','كرر كلمة المرور':'Repeat password','إنشاء الحساب':'Create Account','إنشاء حساب باستخدام Google':'Sign up with Google','عندك حساب بالفعل؟':'Already have an account?','سجّل دخول':'Log in',
     'طلباتي السابقة':'My Previous Orders','جارٍ تحميل طلباتك…':'Loading your orders…','منتجاتي المفضلة':'My Favourites','تسجيل الخروج':'Log Out','إعادة الطلب':'Reorder',
     'عرض سريع للمنتج':'Quick view','مقارنة المنتجات':'Compare Products','قارن دلوقتي':'Compare now','مسح':'Clear',
     'الدفع عند الاستلام، والتوصيل مجاني للطلبات فوق 300 ج.م بعد الخصم.':'Cash on delivery. Free delivery over EGP 300 after discount.','الاسم بالكامل':'Full name','رقم الموبايل *':'Mobile *','العنوان بالتفصيل *':'Detailed address *','الشارع، العمارة، الشقة، علامة مميزة':'Street, building, flat, landmark','تأكيد الطلب — دفع عند الاستلام':'Confirm Order — Cash on Delivery','تم تأكيد طلبك، كود الطلب':'Order confirmed, your code','تتبع طلبي':'Track my order',
-    'فتح مساعد التسوق الذكي':'Open smart assistant','مساعد التسوق الذكي':'Smart Shopping Assistant','مساعد التسوق':'Shopping Assistant','قولّي الوصفة أو الميزانية وأنا أجهز لك الطلب':'Tell me a recipe or budget and I will build your order','إغلاق الشات':'Close chat','مقادير بشاميل':'Béchamel ingredients','طلبات بـ500 جنيه':'EGP 500 groceries','الإبلاغ عن مشكلة':'Report a problem','بدور على جبنة':'Looking for cheese','بسمعك… اتكلم براحتك':'Listening… speak freely','إيقاف ومراجعة':'Stop & review','إلغاء':'Cancel','اتكلم مع المساعد بالصوت':'Talk to the assistant','مساعد صوتي بالعربي':'Arabic voice assistant','اكتب أو اتكلم…':'Type or talk…','رسالتك للمساعد':'Your message','إرسال':'Send','تشغيل الرد الصوتي':'Toggle voice replies','الرد الصوتي':'Voice replies',
+    'فتح مساعد التسوق الذكي':'Open smart assistant','مساعد التسوق الذكي':'Smart Shopping Assistant','مساعد التسوق':'Shopping Assistant','مساعدك':'Assistant','مساعدك الذكي':'Your Smart Assistant','وصفة، ميزانية، أو منتج بتدور عليه — أنا معاك':'A recipe, a budget, or a product — I am with you','قولّي الوصفة أو الميزانية وأنا أجهز لك الطلب':'Tell me a recipe or budget and I will build your order','إغلاق الشات':'Close chat','مقادير بشاميل':'Béchamel ingredients','طلبات بـ500 جنيه':'EGP 500 groceries','الإبلاغ عن مشكلة':'Report a problem','بدور على جبنة':'Looking for cheese','بسمعك… اتكلم براحتك':'Listening… speak freely','إيقاف ومراجعة':'Stop & review','إلغاء':'Cancel','اتكلم مع المساعد بالصوت':'Talk to the assistant','مساعد صوتي بالعربي':'Arabic voice assistant','اكتب أو اتكلم…':'Type or talk…','رسالتك للمساعد':'Your message','إرسال':'Send','تشغيل الرد الصوتي':'Toggle voice replies','الرد الصوتي':'Voice replies',
     'أضف للسلة':'Add to Cart','قارن':'Compare','＋ قائمتي':'+ My List','متوفر':'In stock','خصم':'Save','عرض سريع':'Quick view','المفضلة':'Favourite',
     'اتضافت للسلة ✓':'Added to cart ✓','شوف السلة':'View Cart','إغلاق الإشعار':'Close','اتشالت من المفضلة':'Removed from favourites','اتضافت للمفضلة':'Added to favourites','اتضافت القايمة كلها للسلة':'Whole list added to cart','أضف الكل للسلة':'Add all to cart',
     'سلتك فاضية لسه.':'Your cart is empty.','ضيف منتجات من عروض اليوم.':'Add products from today\'s deals.','زيادة':'Increase','تقليل':'Decrease','حذف':'Remove',
@@ -1762,7 +1819,7 @@ loadProducts();
       return { reply: 'بنخدمك يوميًا من 8 صباحًا لحد 12 منتصف الليل، والتوصيل في نفس اليوم داخل المدينة.', products: [] };
     }
     if (/عنوان|مكانكم|فرع|فين/.test(text)) {
-      return { reply: 'احنا سعودي ماركت — مضمون، متجرك الإلكتروني. تقدر تطلب أونلاين ويوصلك لحد الباب، أو تكلمنا على الخط الساخن 19380.', products: [] };
+      return { reply: 'احنا سعودي ماركت — مضمون، متجرك الإلكتروني. تقدر تطلب أونلاين ويوصلك لحد الباب، والدفع عند الاستلام، وأي مشكلة تقدر تبلغ عنها من مركز التقارير داخل الموقع.', products: [] };
     }
     if (/ارجاع|استرجاع|استبدال|رجع/.test(text)) {
       return { reply: 'حقك مضمون: لو منتج وصلك فيه مشكلة اعمل تقرير بصورة من مركز التقارير وخد رقم تذكرة، وهنستبدله أو نرد قيمته بعد المراجعة.', products: [] };
@@ -1774,7 +1831,7 @@ loadProducts();
       return { reply: 'تابع حالة تقريرك برقم التذكرة (بيبدأ بـ MD-) من مركز التقارير تحت، وهتلاقي مرحلته الحالية خطوة بخطوة.', products: [] };
     }
     if (/انسان|موظف|خدمه عملاء|خدمة عملاء|اكلم حد/.test(text)) {
-      return { reply: 'تقدر توصل لفريق خدمة العملاء على الخط الساخن 19380 يوميًا من 8 صباحًا لحد 12 منتصف الليل، وأنا موجود هنا لأي سؤال عن المنتجات والطلبات.', products: [] };
+      return { reply: 'الدعم عندنا من داخل الموقع: مركز التقارير تحت في الصفحة لعمل تقرير برقم تذكرة ومتابعة حالته، وأنا موجود هنا لأي سؤال عن المنتجات والطلبات.', products: [] };
     }
     if (/انت مين|مين انت|بتعمل ايه|تقدر تعمل/.test(text)) {
       return { reply: 'أنا مساعد التسوق الذكي في مضمون. أقدر أقترح مقادير وصفات، أرتب سلة على قد ميزانيتك، أجاوب عن أسعار ومخزون المنتجات، وأتابع طلبك بكوده.', products: [] };
