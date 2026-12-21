@@ -268,3 +268,7 @@ UPDATE product SET description = 'معجون أسنان بحماية من الت
 -- ===== v5: تسجيل الدخول بـGoogle =====
 ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(64) NULL;
 ALTER TABLE users ADD UNIQUE INDEX IF NOT EXISTS uq_users_google_id (google_id);
+
+-- v9: منع تكرار الطلب عند إعادة الإرسال
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS request_id VARCHAR(64) NULL;
+ALTER TABLE orders ADD UNIQUE INDEX IF NOT EXISTS uq_orders_request_id (request_id);

@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b462c" />
 </head>
 <body>
   <div class="topbar"><span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> التوصيل إلى: <strong>مدينتي</strong></span><span class="topbar-links"><a href="#track-order">تتبع طلب</a><a href="#report">مركز المساعدة</a><a href="Software/admins/admin_dashboard.php" id="admin-top-link">لوحة التحكم</a><button type="button" class="topbar-btn" id="lang-toggle" aria-label="Switch language">English</button><button type="button" class="topbar-btn" id="theme-toggle" aria-label="الوضع الداكن">🌙</button></span></div>
@@ -249,6 +251,7 @@
   <div class="overlay" id="overlay" hidden></div>
   <aside class="drawer" id="cart-drawer" aria-label="سلة التسوق" aria-hidden="true">
     <div class="drawer-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> سلة التسوق</h3><button class="close-btn" id="cart-close" type="button" aria-label="إغلاق السلة">✕</button></div>
+    <div class="cart-undo" id="cart-undo" hidden><span id="cart-undo-text"></span><button type="button" id="cart-undo-btn">تراجع</button></div>
     <div class="drawer-body" id="cart-items"></div>
     <div class="cart-suggest" id="cart-suggest" hidden>
       <h4>نكمل سلتك؟ منتجات مكملة لطلبك</h4>
@@ -263,6 +266,7 @@
       <p class="coupon-msg" id="coupon-msg" hidden></p>
       <div class="cart-line"><span>المجموع الفرعي</span><strong id="cart-subtotal">0 ج.م</strong></div>
       <div class="cart-line savings" id="cart-savings-line" hidden><span>وفّرت بالعروض والكوبون</span><strong id="cart-savings">0 ج.م</strong></div>
+      <div class="cart-line discount" id="cart-discount-line" hidden><span>خصم الكوبون</span><strong id="cart-discount">0 ج.م</strong></div>
       <div class="cart-line"><span>التوصيل</span><strong id="cart-delivery">0 ج.م</strong></div>
       <div class="cart-line total"><span>الإجمالي</span><strong id="cart-total">0 ج.م</strong></div>
       <p class="points-line" id="points-line"></p>
@@ -409,7 +413,8 @@
   <section class="chat-panel" id="chat-panel" aria-label="مساعد التسوق الذكي" aria-hidden="true">
     <div class="chat-head">
       <div class="chat-head-info"><span class="chat-avatar" aria-hidden="true">✦</span><div><strong>مساعدك الذكي</strong><small>وصفة، ميزانية، أو منتج بتدور عليه — أنا معاك</small></div></div>
-      <button class="close-btn light" id="tts-toggle" type="button" aria-label="تشغيل الرد الصوتي" title="الرد الصوتي">🔇</button>
+      <button class="close-btn light chat-head-btn" id="chat-new" type="button" aria-label="محادثة جديدة" title="محادثة جديدة">＋</button>
+      <button class="close-btn light chat-head-btn" id="chat-clear" type="button" aria-label="مسح المحادثة" title="مسح المحادثة">🗑</button>
       <button class="close-btn light" id="chat-close" type="button" aria-label="إغلاق الشات">✕</button>
     </div>
     <div class="chat-messages" id="chat-messages"></div>
@@ -419,16 +424,8 @@
       <button type="button" data-chat-suggest="عايز أبلغ عن مشكلة في منتج">الإبلاغ عن مشكلة</button>
       <button type="button" data-chat-suggest="بدور على جبنة">بدور على جبنة</button>
     </div>
-    <div class="voice-status" id="voice-status" hidden>
-      <span class="voice-dot" aria-hidden="true"></span>
-      <span id="voice-status-text">بسمعك… اتكلم براحتك</span>
-      <strong id="voice-timer" dir="ltr">0:00</strong>
-      <button type="button" class="voice-action" id="voice-stop">إيقاف ومراجعة</button>
-      <button type="button" class="voice-action cancel" id="voice-cancel">إلغاء</button>
-    </div>
     <form class="chat-form" id="chat-form">
-      <button class="voice-btn" id="voice-btn" type="button" aria-label="اتكلم مع المساعد بالصوت" title="مساعد صوتي بالعربي">🎙️</button>
-      <input id="chat-input" type="text" placeholder="اكتب أو اتكلم…" aria-label="رسالتك للمساعد" maxlength="500" />
+      <input id="chat-input" type="text" placeholder="اكتب سؤالك هنا…" aria-label="رسالتك للمساعد" maxlength="2000" />
       <button class="btn btn-primary" type="submit">إرسال</button>
     </form>
   </section>

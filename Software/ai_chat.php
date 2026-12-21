@@ -216,6 +216,11 @@ function local_reply($message)
         return ['reply' => 'عندك كوبون MADMOON10 بيديك خصم 10% في السلة، ونقاط الولاء بتتحسب نقطة لكل 10 ج.م في طلبك وبتتسجل مع كل طلب.',
                 'products' => []];
     }
+    if (preg_match('/جديد|الجديد|وصل جديد|أحدث/u', $text)) {
+        $items = pick_by_ids([149, 148, 147, 143, 126, 128]);
+        return ['reply' => 'أحدث تشكيلتنا دلوقتي: مانجو عويس، عنب بناتي، تفاح أحمر، ريش ضاني، موزاريلا مبشورة، وكريمة طبخ — وكلها بشارة مضمون. تحب أرتب لك منها سلة؟',
+                'products' => $items];
+    }
     if (preg_match('/شكرا|تسلم/u', $text)) {
         return ['reply' => 'العفو، ده واجبنا في مضمون. لو محتاج أي حاجة تانية في طلباتك أنا موجود.', 'products' => []];
     }
@@ -307,14 +312,15 @@ function local_reply($message)
     ];
 }
 
-/* محاولة Gemini لو فيه مفتاح محلي */
-function gemini_reply($message, $apiKey, $model)
+/* Gemini الحقيقي من الباك إند فقط، بسياق محادثة ونماذج بديلة وخطأ واضح */
+function gemini_attempt($message, $history, $cartContext, $apiKey, $model)
 {
     $catalogueText = '';
     foreach (live_catalogue() as $p) {
         $stock = isset($p['stock']) && $p['stock'] !== null ? "، المخزون {$p['stock']}" : '';
         $unit = !empty($p['unit']) ? " ({$p['unit']})" : '';
-        $catalogueText .= "- {$p['name']}{$unit}: {$p['price']} ج.م{$stock}\n";
+        $cat = !empty($p['category']) ? " [{$p['category']}]" : '';
+        $catalogueText .= "- {$p['name']}{$unit}{$cat}: {$p['price']} ج.م{$stock}\n";
     }
     $order = order_context($message);
     $orderText = '';
@@ -323,20 +329,33 @@ function gemini_reply($message, $apiKey, $model)
             ? "\nبيانات طلب العميل من النظام: الكود {$order['code']}، الحالة {$order['status']}، الإجمالي {$order['total']} ج.م. جاوب بناءً عليها بس.\n"
             : "\nالعميل ذكر كود طلب {$order['code']} وهو غير موجود في النظام، قوله يتأكد من الكود.\n";
     }
-    $prompt = "أنت مساعد تسوق ذكي في متجر سعودي «مضمون» في مصر. رد بالعربية الطبيعية البسيطة وباختصار وود، وافهم اختلاف صياغة الأسئلة.\n"
-            . "بيانات المنتجات الحقيقية الحالية (الاسم والوزن والسعر والمخزون):\n"
+    $cartText = '';
+    if ($cartContext) {
+        $cartText = "\nسلة العميل الحالية:\n";
+        foreach ($cartContext as $line) {
+            $cartText .= "- {$line['name']} × {$line['qty']} ({$line['price']} ج.م للوحدة)\n";
+        }
+    }
+    $system = "أنت مساعد تسوق ذكي في متجر «مضمون» من سعودي ماركت في مصر. رد بنفس لغة العميل (عربي أو إنجليزي)، بالعامية المصرية الطبيعية لو بيكلم عربي، وبأسلوب ودود واضح. تقدر تجاوب عن أي سؤال عام مناسب، وتربطه بالتسوق لما ينفع.\n"
+            . "بيانات المنتجات الحقيقية الحالية (الاسم والوزن والتصنيف والسعر والمخزون):\n"
             . $catalogueText
-            . "قواعد: لا تخترع منتجات أو أسعار أو مخزون غير اللي فوق. لو سأل عن منتج مش موجود قوله إنه غير متوفر حاليًا وهيتوفر قريب واقترح بديلًا من القائمة. اذكر أسماء المنتجات زي ما هي بالظبط لما تقترحها.\n"
+            . "قواعد صارمة: لا تخترع منتجات أو أسعار أو مخزون أو حالات طلبات غير اللي في البيانات. لو سأل عن منتج مش موجود قوله إنه غير متوفر حاليًا وهيتوفر قريب واقترح بديلًا قريبًا من القائمة. اذكر أسماء المنتجات زي ما هي بالظبط لما تقترحها. ما تدّعيش إنك نفذت شراء أو عدّلت طلب أو سلة؛ العميل بيضيف ويدفع بنفسه من الموقع.\n"
             . "معلومات المتجر: التوصيل مجاني فوق 300 ج.م بعد الخصم وإلا 25 ج.م، الدفع عند الاستلام، كوبون MADMOON10 خصم 10%، نقاط ولاء نقطة لكل 10 ج.م، والدعم والتقارير من داخل الموقع برقم تذكرة.\n"
-            . $orderText
-            . "لو العميل بيشتكي من مشكلة في منتج، وجهه لمركز التقارير في الصفحة لعمل تقرير برقم تذكرة. الأسئلة العامة المناسبة جاوبها باختصار وارجع لربطها بالتسوق.\n"
-            . "رسالة العميل: " . $message;
+            . $cartText . $orderText
+            . "لو العميل بيشتكي من مشكلة في منتج، وجهه لمركز التقارير في الصفحة لعمل تقرير برقم تذكرة. نظم الرد بقوائم أو جدول لما يناسب، وخليه مختصرًا من غير إطالة.";
+
+    $contents = [];
+    foreach ($history as $turn) {
+        $contents[] = ['role' => $turn['role'], 'parts' => [['text' => $turn['text']]]];
+    }
+    $contents[] = ['role' => 'user', 'parts' => [['text' => $message]]];
 
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/'
          . rawurlencode($model) . ':generateContent';
     $payload = json_encode([
-        'contents' => [['parts' => [['text' => $prompt]]]],
-        'generationConfig' => ['temperature' => 0.6, 'maxOutputTokens' => 500],
+        'systemInstruction' => ['parts' => [['text' => $system]]],
+        'contents' => $contents,
+        'generationConfig' => ['temperature' => 0.6, 'maxOutputTokens' => 900],
     ], JSON_UNESCAPED_UNICODE);
 
     $ch = curl_init($url);
@@ -345,50 +364,141 @@ function gemini_reply($message, $apiKey, $model)
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => $payload,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $apiKey],
-        CURLOPT_TIMEOUT => 25,
+        CURLOPT_TIMEOUT => 30,
     ]);
     $response = curl_exec($ch);
-    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
     curl_close($ch);
 
     if ($response === false || $status < 200 || $status >= 300) {
-        return null;
+        $apiMessage = '';
+        $decoded = json_decode((string) $response, true);
+        if (!empty($decoded['error']['message'])) $apiMessage = (string) $decoded['error']['message'];
+        return ['ok' => false, 'status' => $status, 'error' => $apiMessage ?: $curlError];
     }
     $data = json_decode($response, true);
-    $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
-    if (!$text) {
-        return null;
+    $text = '';
+    foreach (($data['candidates'][0]['content']['parts'] ?? []) as $part) {
+        if (!empty($part['text'])) $text .= $part['text'];
+    }
+    $text = trim($text);
+    if ($text === '') {
+        $reason = $data['candidates'][0]['finishReason'] ?? 'empty';
+        return ['ok' => false, 'status' => $status, 'error' => 'empty response: ' . $reason];
     }
     return [
-        'reply' => trim($text),
-        'products' => find_by_keywords(mb_strtolower($text . ' ' . $message), 6),
+        'ok' => true,
+        'reply' => $text,
+        'products' => find_by_keywords(mb_strtolower($text), 6),
+        'model' => $model,
     ];
+}
+
+function gemini_reply($message, $history, $cartContext, $apiKey, $configuredModel)
+{
+    /* النموذج المضبوط أولًا، وبعده بدائل حديثة لو القديم اتوقف أو حصته خلصت */
+    $models = array_values(array_unique(array_filter([
+        $configuredModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash',
+    ])));
+    $last = ['ok' => false, 'status' => 0, 'error' => ''];
+    foreach ($models as $model) {
+        $result = gemini_attempt($message, $history, $cartContext, $apiKey, $model);
+        if (!empty($result['ok'])) return $result;
+        $last = $result;
+        /* مفتاح غلط/صلاحية: مفيش فايدة من تجربة باقي النماذج */
+        if (in_array($result['status'], [400, 401, 403], true)
+            && stripos($result['error'], 'API key') !== false) {
+            break;
+        }
+    }
+    return $last;
 }
 
 /* ---- تنفيذ الطلب ---- */
 $input = json_decode(file_get_contents('php://input'), true);
-$message = trim((string) ($input['message'] ?? ($_POST['message'] ?? '')));
+if (!is_array($input)) $input = $_POST;
+$message = trim((string) ($input['message'] ?? ''));
 
 if ($message === '') {
     json_response(['ok' => false, 'error' => 'اكتب رسالتك الأول'], 422);
 }
-if (mb_strlen($message) > 500) {
-    $message = mb_substr($message, 0, 500);
+if (mb_strlen($message) > 2000) {
+    $message = mb_substr($message, 0, 2000);
+}
+
+/* سياق المحادثة: آخر 12 رسالة، بأدوار صحيحة ونصوص محدودة */
+$history = [];
+foreach ((array) ($input['history'] ?? []) as $turn) {
+    $role = ($turn['role'] ?? '') === 'model' ? 'model' : 'user';
+    $text = trim((string) ($turn['text'] ?? ''));
+    if ($text === '') continue;
+    $history[] = ['role' => $role, 'text' => mb_substr($text, 0, 2000)];
+}
+$history = array_slice($history, -12);
+/* Gemini بيطلب أول دور يكون user وتبادل أدوار منتظم */
+while ($history && $history[0]['role'] !== 'user') array_shift($history);
+$cleanHistory = [];
+foreach ($history as $turn) {
+    if ($cleanHistory && end($cleanHistory)['role'] === $turn['role']) {
+        $cleanHistory[count($cleanHistory) - 1]['text'] .= "\n" . $turn['text'];
+    } else {
+        $cleanHistory[] = $turn;
+    }
+}
+if ($cleanHistory && end($cleanHistory)['role'] === 'user') {
+    /* آخر رسالة في السياق هي رسالة العميل الحالية أصلًا من الواجهة القديمة */
+    if (end($cleanHistory)['text'] === $message) array_pop($cleanHistory);
+}
+
+/* سلة العميل من معرفات فقط، والأسعار والأسماء من الكتالوج الحقيقي */
+$cartContext = [];
+$byId = [];
+foreach (live_catalogue() as $p) $byId[(int) $p['id']] = $p;
+foreach ((array) ($input['cart'] ?? []) as $line) {
+    $id = (int) ($line['id'] ?? 0);
+    if (!isset($byId[$id])) continue;
+    $cartContext[] = ['name' => $byId[$id]['name'], 'price' => $byId[$id]['price'],
+                      'qty' => max(1, min(50, (int) ($line['qty'] ?? 1)))];
 }
 
 $localConfigFile = __DIR__ . '/config/config.local.php';
+$apiKey = '';
+$model = 'gemini-2.5-flash';
 if (file_exists($localConfigFile)) {
     $localConfig = include $localConfigFile;
-    $apiKey = is_array($localConfig) ? trim((string) ($localConfig['gemini_api_key'] ?? '')) : '';
-    $model = is_array($localConfig) && !empty($localConfig['gemini_model'])
-        ? (string) $localConfig['gemini_model'] : 'gemini-2.0-flash';
-    if ($apiKey !== '' && function_exists('curl_init')) {
-        $gemini = gemini_reply($message, $apiKey, $model);
-        if ($gemini) {
-            json_response(['ok' => true, 'mode' => 'gemini'] + $gemini);
-        }
+    if (is_array($localConfig)) {
+        $apiKey = trim((string) ($localConfig['gemini_api_key'] ?? ''));
+        if (!empty($localConfig['gemini_model'])) $model = (string) $localConfig['gemini_model'];
     }
 }
 
+if ($apiKey !== '') {
+    if (!function_exists('curl_init')) {
+        json_response(['ok' => false, 'mode' => 'gemini_error',
+            'error' => 'المساعد الذكي مش قادر يتصل دلوقتي لأن إضافة cURL مش مفعّلة في PHP على السيرفر. فعّلها من XAMPP وجرّب تاني.'], 502);
+    }
+    $gemini = gemini_reply($message, $cleanHistory, $cartContext, $apiKey, $model);
+    if (!empty($gemini['ok'])) {
+        json_response(['ok' => true, 'mode' => 'gemini', 'model' => $gemini['model'],
+                       'reply' => $gemini['reply'], 'products' => $gemini['products']]);
+    }
+    /* فيه مفتاح لكن API فشل: خطأ واضح وإعادة محاولة، مش رد احتياطي يدعي الذكاء */
+    $status = (int) ($gemini['status'] ?? 0);
+    $detail = (string) ($gemini['error'] ?? '');
+    if ($status === 429) {
+        $error = 'حصة المساعد الذكي خلصت مؤقتًا. استنى شوية وجرّب تاني.';
+    } elseif (in_array($status, [400, 401, 403], true)) {
+        $error = 'مفتاح Gemini مش مقبول أو صلاحيته مش كاملة. راجع المفتاح في ملف الإعدادات المحلي على السيرفر وجرّب تاني.';
+    } elseif ($status === 404) {
+        $error = 'نموذج Gemini المضبوط مش متاح. راجع اسم النموذج في ملف الإعدادات المحلي وجرّب تاني.';
+    } else {
+        $error = 'حصلت مشكلة في الاتصال بالمساعد الذكي. جرّب تاني بعد شوية.';
+    }
+    json_response(['ok' => false, 'mode' => 'gemini_error', 'error' => $error,
+                   'api_status' => $status], $status === 429 ? 429 : 502);
+}
+
+/* من غير مفتاح: وضع محلي لبيانات المتجر الأساسية فقط، مع تصريح في الواجهة */
 $local = local_reply($message);
 json_response(['ok' => true, 'mode' => 'demo'] + $local);

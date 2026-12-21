@@ -1,6 +1,7 @@
 <?php
 // نقطة دخول المنتجات والبروفايل — كل الردود JSON
 header('Content-Type: application/json; charset=utf-8');
+session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
 
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/src/functions.php';
@@ -44,7 +45,13 @@ if (isset($_GET['search'])) {
 }
 
 if (isset($_GET['profile'])) {
-    $profile = get_profile_details($_GET['profile']);
+    $requestedId = (int) $_GET['profile'];
+    $isOwner = !empty($_SESSION['user_id']) && (int) $_SESSION['user_id'] === $requestedId;
+    $isAdmin = ($_SESSION['user_role'] ?? '') === 'admin';
+    if (!$isOwner && !$isAdmin) {
+        json_response(['ok' => false, 'error' => 'غير مصرح بعرض هذا البروفايل'], 403);
+    }
+    $profile = get_profile_details($requestedId);
     if ($profile) {
         $profile['id'] = (int) $profile['id'];
         json_response(['ok' => true, 'profile' => $profile]);

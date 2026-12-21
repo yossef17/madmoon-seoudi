@@ -6,7 +6,7 @@
 return [
     // Gemini: من https://aistudio.google.com/apikey
     'gemini_api_key' => '',
-    'gemini_model'   => 'gemini-2.0-flash',
+    'gemini_model'   => 'gemini-2.5-flash',
 
     // Google OAuth: من Google Cloud Console ← APIs & Services ← Credentials
     // ← Create OAuth client ID ← Web application

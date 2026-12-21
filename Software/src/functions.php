@@ -128,6 +128,7 @@ function ensure_orders_tables()
         "CREATE TABLE IF NOT EXISTS orders (
             id INT AUTO_INCREMENT PRIMARY KEY,
             order_code VARCHAR(20) NOT NULL UNIQUE,
+            request_id VARCHAR(64) NULL UNIQUE,
             user_id INT NULL,
             customer_name VARCHAR(100) NOT NULL,
             customer_phone VARCHAR(20) NOT NULL,

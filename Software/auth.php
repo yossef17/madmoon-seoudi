@@ -1,7 +1,7 @@
 <?php
 // الحسابات: تسجيل / دخول / خروج / بياناتي — كلمات مرور مهشّرة وsessions
 header('Content-Type: application/json; charset=utf-8');
-session_start();
+session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
 
 require_once __DIR__ . '/config/config.php';
 

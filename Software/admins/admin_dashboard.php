@@ -1,6 +1,6 @@
 <?php
 // لوحة تحكم الأدمن: إضافة منتجات + مراجعة التقارير وتغيير حالتها
-session_start();
+session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../src/functions.php';
 

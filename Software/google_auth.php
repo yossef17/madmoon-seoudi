@@ -2,7 +2,7 @@
 // تسجيل الدخول باستخدام Google — OAuth 2.0 كامل من السيرفر
 // الإعدادات (client_id / client_secret / redirect_uri) من config.local.php فقط،
 // والملف ده مش بيترفع على GitHub (.gitignore). من غير إعدادات بنرجع برسالة واضحة.
-session_start();
+session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
 
 require_once __DIR__ . '/config/config.php';
 

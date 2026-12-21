@@ -1,7 +1,7 @@
 <?php
 // الطلبات: إنشاء طلب من السلة + تتبع بالكود + طلباتي للمستخدم المسجل
 header('Content-Type: application/json; charset=utf-8');
-session_start();
+session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
 
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/src/functions.php';
@@ -19,6 +19,8 @@ if (!$conn) {
 
 ensure_orders_tables();
 @mysqli_query($conn, "ALTER TABLE product ADD COLUMN IF NOT EXISTS stock INT NOT NULL DEFAULT 50");
+@mysqli_query($conn, "ALTER TABLE orders ADD COLUMN IF NOT EXISTS request_id VARCHAR(64) NULL");
+@mysqli_query($conn, "ALTER TABLE orders ADD UNIQUE INDEX IF NOT EXISTS uq_orders_request_id (request_id)");
 
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) {
@@ -65,7 +67,22 @@ if ($action === 'create') {
     $phone = trim((string) ($input['customer_phone'] ?? ''));
     $address = trim((string) ($input['address'] ?? ''));
     $coupon = strtoupper(trim((string) ($input['coupon_code'] ?? '')));
+    $requestId = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($input['request_id'] ?? ''));
+    $requestId = $requestId !== '' ? substr($requestId, 0, 64) : null;
     $itemsInput = $input['items'] ?? [];
+
+    /* منع تكرار الطلب: نفس request_id يرجع نفس الطلب من غير خصم مخزون تاني */
+    if ($requestId !== null) {
+        $stmt = mysqli_prepare($conn, "SELECT * FROM orders WHERE request_id = ? LIMIT 1");
+        mysqli_stmt_bind_param($stmt, "s", $requestId);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $existing = $result ? mysqli_fetch_assoc($result) : null;
+        mysqli_stmt_close($stmt);
+        if ($existing) {
+            json_response(['ok' => true, 'duplicate' => true, 'order' => order_payload($conn, $existing)]);
+        }
+    }
 
     if ($name === '' || $phone === '' || $address === '') {
         json_response(['ok' => false, 'error' => 'اكتب الاسم ورقم الموبايل والعنوان عشان نكمل الطلب'], 422);
@@ -75,11 +92,15 @@ if ($action === 'create') {
     }
 
     // الأسعار والمخزون من قاعدة البيانات، مش من الواجهة
+    $mergedItems = [];
+    foreach ($itemsInput as $item) {
+        $pid = (int) ($item['product_id'] ?? ($item['id'] ?? 0));
+        if ($pid <= 0) continue;
+        $mergedItems[$pid] = min(50, ($mergedItems[$pid] ?? 0) + max(1, (int) ($item['qty'] ?? 1)));
+    }
     $lines = [];
     $subtotal = 0.0;
-    foreach ($itemsInput as $item) {
-        $productId = (int) ($item['product_id'] ?? ($item['id'] ?? 0));
-        $qty = max(1, min(50, (int) ($item['qty'] ?? 1)));
+    foreach ($mergedItems as $productId => $qty) {
         if ($productId <= 0) continue;
         $stmt = mysqli_prepare($conn, "SELECT id, name, price, stock FROM product WHERE id = ? LIMIT 1");
         mysqli_stmt_bind_param($stmt, "i", $productId);
@@ -116,12 +137,12 @@ if ($action === 'create') {
     mysqli_begin_transaction($conn);
     try {
         $stmt = mysqli_prepare($conn,
-            "INSERT INTO orders (order_code, user_id, customer_name, customer_phone, address,
+            "INSERT INTO orders (order_code, request_id, user_id, customer_name, customer_phone, address,
                                  payment_method, subtotal, discount, delivery_fee, total,
                                  coupon_code, points_earned, status)
-             VALUES (?, ?, ?, ?, ?, 'cash', ?, ?, ?, ?, ?, ?, 'received')");
-        mysqli_stmt_bind_param($stmt, "sisssddddsi",
-            $orderCode, $userId, $name, $phone, $address,
+             VALUES (?, ?, ?, ?, ?, ?, 'cash', ?, ?, ?, ?, ?, ?, 'received')");
+        mysqli_stmt_bind_param($stmt, "ssisssddddsi",
+            $orderCode, $requestId, $userId, $name, $phone, $address,
             $subtotal, $discount, $delivery, $total, $appliedCoupon, $points);
         if (!mysqli_stmt_execute($stmt)) throw new Exception('order insert');
         $orderId = mysqli_insert_id($conn);
