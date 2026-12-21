@@ -222,8 +222,6 @@ svg{width:20px;height:20px;flex:none}
 .list-items{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .list-chip{background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-weight:700;font-size:.9rem}
 .list-chip button{border:0;background:none;color:var(--danger);font-weight:900}
-.cart-suggest{border-top:1px solid var(--border);padding:14px 20px;background:var(--bg)}
-.cart-suggest h4{color:var(--brand);margin-bottom:10px;font-size:.98rem}
 .suggest-row{display:flex;align-items:center;gap:10px;padding:7px 0}
 .suggest-row img{width:42px;height:42px;object-fit:cover;border-radius:8px}
 .suggest-row span{flex:1;font-weight:700;font-size:.92rem}

@@ -375,7 +375,6 @@ function renderCart() {
       ? 'مبروك، التوصيل بقى مجاني لطلبك'
       : `فاضل ${money(300 - afterDiscount)} وتوصيلك يبقى مجاني`;
   }
-  renderCartSuggestions();
   renderCounts();
 }
 
@@ -940,61 +939,6 @@ function renderRecently() {
   const items = recentlyViewed.map(id => byId(id)).filter(Boolean);
   $('#recently').hidden = !items.length;
   $('#recently-row').innerHTML = items.map(productCard).join('');
-}
-
-/* اقتراحات مكملة حقيقية: قواعد تكامل بالاسم، مش عشوائي */
-const PAIR_RULES = [
-  [/زبادي|رايب/, ['موز','مانجو','عنب','تفاح','عيش بلدي']],
-  [/لبن(?! بالشوكولاتة)/, ['بقسماط','كرواسون','شاي','قهوة','كيك']],
-  [/جبنة|قريش|رومي|موزاريلا/, ['عيش بلدي','توست','خيار','طماطم']],
-  [/بيض/, ['عيش بلدي','جبنة قريش','لبن بلدي']],
-  [/عيش|توست|فينو/, ['جبنة قريش','بيض أحمر','زبادي بلدي']],
-  [/مكرونة/, ['موزاريلا','كريمة طبخ','لحم مفروم','طماطم']],
-  [/لحم|كفتة|برجر|سجق|كبدة|ريش/, ['عيش بلدي','طماطم','بصل','بطاطس']],
-  [/دجاج|أوراك|صدور/, ['أرز مصري','بطاطس','ليمون']],
-  [/أرز/, ['صدور دجاج','لحم بقري','جزر']],
-  [/طماطم|خيار/, ['جبنة قريش','عيش بلدي','ليمون']],
-  [/بطاطس/, ['كفتة','صدور دجاج','لحم مفروم']],
-  [/قهوة/, ['سكر أبيض','بسكويت','لبن بلدي']],
-  [/شاي/, ['سكر أبيض','بسكويت','كيك فانيليا']],
-  [/كيك|بسكويت|كرواسون|باتيه/, ['شاي أسود','قهوة عربي','لبن بلدي']],
-  [/عصير|كولا|مشروب غازي/, ['كيك فانيليا','بسكويت شاي']],
-  [/مسحوق غسيل/, ['مطهر أرضيات','كلور']],
-  [/صابون سائل/, ['مناديل ورقية','كلور']],
-  [/كلور|مطهر/, ['مناديل ورقية','صابون سائل']],
-  [/سكر/, ['شاي أسود','قهوة عربي']],
-  [/دقيق/, ['بيض أحمر','لبن بلدي','زبدة بلدي','سكر أبيض']],
-  [/سمن|زبدة/, ['دقيق أبيض','بيض أحمر']],
-  [/موز|مانجو|برتقال|تفاح|عنب/, ['زبادي بلدي','عصير']],
-  [/بصل|ثوم/, ['طماطم بلدي','بطاطس تحمير']],
-  [/ليمون/, ['صدور دجاج','خيار بلدي']],
-];
-function cartComplements(limit = 3) {
-  const cartItems = Object.keys(cart).map(id => byId(id)).filter(Boolean);
-  const inCart = new Set(Object.keys(cart).map(String));
-  const found = new Map();
-  cartItems.forEach(item => {
-    PAIR_RULES.forEach(([pattern, wants]) => {
-      if (!pattern.test(item.name)) return;
-      wants.forEach(want => {
-        const cand = products.find(p => p.name.includes(want) && !inCart.has(String(p.id)) && (p.stock === undefined || p.stock > 0));
-        if (cand && !found.has(String(cand.id))) found.set(String(cand.id), { product: cand, reason: `بيكمل مع ${item.name}` });
-      });
-    });
-  });
-  return [...found.values()].slice(0, limit);
-}
-function renderCartSuggestions() {
-  const box = $('#cart-suggest');
-  if (!box) return;
-  const suggestions = cartComplements(3);
-  box.hidden = !suggestions.length;
-  $('#cart-suggest-items').innerHTML = suggestions.map(({ product: p, reason }) => `
-    <div class="suggest-row">
-      ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
-      <span>${escapeHTML(p.name)}<br /><small>${money(p.price)} • ${escapeHTML(reason)}</small></span>
-      <button type="button" data-add="${p.id}">أضف</button>
-    </div>`).join('');
 }
 
 /* قائمة التسوق الذكية */
@@ -1710,7 +1654,7 @@ loadProducts();
     'اسم المنتج *':'Product name *','مثال: بيض أحمر 30 بيضة':'e.g. Red eggs ×30','وصف المشكلة *':'Problem description *','اكتب المشكلة بالتفصيل: تاريخ الصلاحية، حالة المنتج، امتى اشتريته…':'Describe it: expiry date, condition, when you bought it…','اسمك (اختياري)':'Your name (optional)','الاسم':'Name','رقم الموبايل (اختياري)':'Mobile (optional)','ارفع صورة كدليل (اختياري) — JPG أو PNG لحد 5 ميجا':'Upload evidence photo (optional) — JPG/PNG up to 5MB','إرسال التقرير':'Send Report','جارٍ الإرسال…':'Sending…',
     'متابعة تقرير':'Track a Report','بعد إرسال التقرير هيظهر لك رقم التذكرة هنا، وتقدر تتابع حالته في أي وقت.':'Your ticket number appears here after sending.','رقم التذكرة':'Ticket number','قيد المراجعة':'Under review','تم استلام التقرير':'Report received','قيد المراجعة من فريق الجودة':'Quality team reviewing','اتخاذ قرار: استبدال أو رد قيمة':'Decision: replacement or refund','إغلاق التذكرة':'Ticket closed','رقم التذكرة MD-…':'Ticket MD-…','استعلام':'Check',
     'منتج مضمون، سعر واضح، وحقك محفوظ بتقرير وتذكرة متابعة.':'Guaranteed products, clear prices, and your rights protected with a tracked report.','تسوق':'Shop','الثقة':'Trust','متابعة تذكرة':'Track a ticket','خدماتنا':'Our services','توصيل مجاني للطلبات فوق 300 ج.م':'Free delivery on orders over EGP 300','الدفع عند الاستلام':'Cash on delivery','الدعم والتقارير من داخل الموقع برقم تذكرة':'Support & reports inside the site with a ticket number','مشروع أكاديمي':'Academic project',
-    'سلة التسوق':'Shopping Cart','إغلاق السلة':'Close cart','نكمل سلتك؟ منتجات مكملة لطلبك':'Complete your basket?','كوبون الخصم (جرّب MADMOON10)':'Coupon (try MADMOON10)','تطبيق':'Apply','المجموع الفرعي':'Subtotal','وفّرت بالعروض والكوبون':'You saved with deals & coupon','التوصيل':'Delivery','الإجمالي':'Total','إتمام الطلب':'Checkout','طلبك مضمون: استبدال فوري لو أي منتج فيه مشكلة.':'Guaranteed order: instant replacement if anything is wrong.','مجاني':'Free',
+    'سلة التسوق':'Shopping Cart','إغلاق السلة':'Close cart','كوبون الخصم (جرّب MADMOON10)':'Coupon (try MADMOON10)','تطبيق':'Apply','المجموع الفرعي':'Subtotal','وفّرت بالعروض والكوبون':'You saved with deals & coupon','التوصيل':'Delivery','الإجمالي':'Total','إتمام الطلب':'Checkout','طلبك مضمون: استبدال فوري لو أي منتج فيه مشكلة.':'Guaranteed order: instant replacement if anything is wrong.','مجاني':'Free',
     'الحساب':'Account','إغلاق':'Close','سجّل دخولك وكمل تسوقك بثقة':'Log in and keep shopping with confidence','رقم الهاتف أو البريد الإلكتروني *':'Phone or email *','كلمة المرور *':'Password *','تذكرني':'Remember me','نسيت كلمة المرور؟':'Forgot password?','تسجيل الدخول ←':'Log In','أو':'or','الدخول باستخدام Google':'Continue with Google','اعمل حسابك في ثواني واستمتع بعروض ونقاط ولاء وطلبات أسرع.':'Create your account in seconds for offers, loyalty points and faster orders.','إنشاء حساب جديد':'Create Account',
     'منتجات طازجة مضمونة الجودة، توصل لحد باب بيتك.':'Fresh guaranteed groceries, delivered to your door.','انضم لعيلة مضمون وابدأ التسوق بثقة':'Join the Madmoon family','الاسم بالكامل *':'Full name *','اسمك':'Your name','البريد الإلكتروني *':'Email *','رقم الهاتف (اختياري)':'Phone (optional)','6 حروف على الأقل':'At least 6 characters','تأكيد كلمة المرور *':'Confirm password *','كرر كلمة المرور':'Repeat password','إنشاء الحساب':'Create Account','إنشاء حساب باستخدام Google':'Sign up with Google','عندك حساب بالفعل؟':'Already have an account?','سجّل دخول':'Log in',
     'طلباتي السابقة':'My Previous Orders','جارٍ تحميل طلباتك…':'Loading your orders…','منتجاتي المفضلة':'My Favourites','تسجيل الخروج':'Log Out','إعادة الطلب':'Reorder',
