@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seoudi / Madmoon App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Konkhmer+Sleokchher&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="workspace-shell">
+    <nav class="screen-switcher" aria-label="Screen Switcher">
+      <button type="button" class="switcher-btn is-active" data-target="screen-1">1. Splash</button>
+      <button type="button" class="switcher-btn" data-target="screen-2">2. Welcome</button>
+      <button type="button" class="switcher-btn" data-target="screen-3">3. Sign Up</button>
+      <button type="button" class="switcher-btn" data-target="screen-4">4. Home</button>
+      <button type="button" class="switcher-btn" data-target="screen-6">6. New Report</button>
+      <button type="button" class="switcher-btn" data-target="screen-7">7. Favourite</button>
+      <button type="button" class="switcher-btn" data-target="screen-8">8. Categories</button>
+      <button type="button" class="switcher-btn" data-target="screen-9">9. Confirm</button>
+      <button type="button" class="switcher-btn" data-target="screen-10">10. Status</button>
+    </nav>
+
+    <main class="phone-viewport" id="app-viewport">
+      <!-- ==================== (Splash)1 ==================== -->
+      <section class="screen screen-1 is-active" id="screen-1" data-name="iPhone 16 - 1" aria-label="Splash Screen">
+        <button type="button" class="splash-trigger" id="splash-continue" aria-label="Continue to Welcome Screen">
+          <img
+            src="assets/logo-splash.png"
+            alt="Seoudi Since 1938"
+            class="splash-logo"
+            width="318"
+            height="318"
+          />
+        </button>
+      </section>
+
+      <!-- ====================   (Welcome)2 ==================== -->
+      <section class="screen screen-2" id="screen-2" data-name="iPhone 16 - 2" aria-label="Welcome Screen">
+        <div class="s2-logo-wrap">
+          <img
+            src="assets/logo-auth.png"
+            alt="Seoudi Since 1938"
+            class="s2-logo"
+            width="225"
+            height="225"
+          />
+        </div>
+
+        <div class="s2-actions">
+          <button type="button" class="s2-btn s2-btn--signup" data-nav="screen-3">Sign Up</button>
+          <button type="button" class="s2-btn s2-btn--login" data-nav="screen-4">Log In</button>
+        </div>
+
+        <div class="s2-social-area">
+          <div class="s2-divider">
+            <img src="assets/s2-line-1.svg" alt="" class="s2-divider-line s2-divider-line--flipped" width="90" height="1" />
+            <span class="s2-divider-text">or continue with</span>
+            <img src="assets/s2-line-2.svg" alt="" class="s2-divider-line" width="90" height="1" />
+          </div>
+
+          <div class="s2-social-icons">
+            <button type="button" class="social-icon-btn" data-social="Google" aria-label="Continue with Google">
+              <img src="assets/s2-google.svg" alt="Google" width="42" height="44" />
+            </button>
+            <button type="button" class="social-icon-btn" data-social="Facebook" aria-label="Continue with Facebook">
+              <img src="assets/s2-facebook.svg" alt="Facebook" width="50" height="50" />
+            </button>
+            <button type="button" class="social-icon-btn" data-social="Apple" aria-label="Continue with Apple">
+              <img src="assets/s2-apple.svg" alt="Apple" width="41" height="50" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================  (Create Account)3 ==================== -->
+      <section class="screen screen-3" id="screen-3" data-name="iPhone 16 - 3" aria-label="Create Account Screen">
+        <header class="s3-header">
+          <div class="s3-avatar" aria-hidden="true">
+            <img src="assets/s3-avatar-bg.svg" alt="" class="s3-avatar-bg" width="84" height="79" />
+            <img src="assets/s3-avatar-user.svg" alt="" class="s3-avatar-user" width="46" height="45" />
+          </div>
+          <h1 class="s3-title">Create Account</h1>
+          <p class="s3-subtitle">Join Madmoon and shop with confidence</p>
+        </header>
+
+        <form class="s3-form" id="signup-form" novalidate>
+          <div class="s3-field-group">
+            <label class="s3-label s3-label--name" for="signup-name">FULL NAME</label>
+            <div class="s3-input-box">
+              <img src="assets/s3-person-icon.png" alt="" class="s3-icon-person" width="16" height="16" />
+              <input
+                id="signup-name"
+                name="fullName"
+                type="text"
+                class="s3-input s3-input--name"
+                placeholder="your full name"
+                autocomplete="name"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="s3-field-group s3-field-group--email">
+            <label class="s3-label s3-label--email" for="signup-email">EMAIL ADDRESS</label>
+            <div class="s3-input-box">
+              <img src="assets/s3-mail-icon.png" alt="" class="s3-icon-mail" width="21" height="21" />
+              <input
+                id="signup-email"
+                name="email"
+                type="email"
+                class="s3-input"
+                placeholder="your@email.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="s3-field-group s3-field-group--password">
+            <label class="s3-label s3-label--password" for="signup-password">PASSWORD</label>
+            <div class="s3-input-box s3-input-box--password">
+              <img src="assets/s3-lock.svg" alt="" class="s3-icon-lock" width="29" height="35" />
+              <input
+                id="signup-password"
+                name="password"
+                type="password"
+                class="s3-input"
+                placeholder="Create a password"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="s3-eye-btn"
+                id="toggle-password-visibility"
+                aria-label="Toggle password visibility"
+                aria-pressed="false"
+              >
+                <img src="assets/s3-eye.svg" alt="" width="37" height="37" />
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="s3-submit-btn">Sign Up</button>
+        </form>
+
+        <div class="s3-or-divider">
+          <img src="assets/s3-line-3.svg" alt="" width="132" height="1" />
+          <span class="s3-or-text">or</span>
+          <img src="assets/s3-line-3.svg" alt="" width="132" height="1" />
+        </div>
+
+        <div class="s3-social-row">
+          <button type="button" class="social-icon-btn" data-social="Google" aria-label="Sign up with Google">
+            <img src="assets/s3-google.svg" alt="Google" width="42" height="44" />
+          </button>
+          <button type="button" class="social-icon-btn s3-fb-composed" data-social="Facebook" aria-label="Sign up with Facebook">
+            <img src="assets/s3-fb-circle.svg" alt="" class="s3-fb-circle" width="50" height="50" />
+            <img src="assets/s3-fb-f.svg" alt="Facebook" class="s3-fb-f" width="21" height="40" />
+          </button>
+        </div>
+
+        <p class="s3-footer-text">
+          <span class="s3-footer-muted">Already have an account</span>
+          <span class="s3-footer-q">?</span>
+          <button type="button" class="s3-login-link" data-nav="screen-2">Log In</button>
+        </p>
+      </section>
+
+      <!-- ====================  (Home / Deals)4 ==================== -->
+      <section class="screen screen-4" id="screen-4" data-name="iPhone 16 - 4" aria-label="Home Screen">
+        <header class="s4-header">
+          <div class="s4-greeting-col">
+            <div class="s4-morning-row">
+              <span class="s4-morning-text">good morning</span>
+              <img src="assets/s4-wave-hand.png" alt="" class="s4-wave-icon" width="22" height="22" />
+            </div>
+            <h1 class="s4-user-greeting" id="s4-user-greeting">Hi, Amr!</h1>
+          </div>
+
+          <div class="s4-header-actions">
+            <button type="button" class="s4-bell-btn" id="s4-bell-btn" aria-label="Notifications">
+              <img src="assets/s4-bell.png" alt="" width="29" height="29" />
+            </button>
+            <button type="button" class="s4-lang-btn" id="s4-lang-btn" aria-label="Switch language">
+              <img src="assets/s4-ar-circle.svg" alt="" class="s4-ar-bg" width="29" height="29" />
+              <span class="s4-ar-label" id="s4-lang-label">AR</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="s4-search-wrap">
+          <input
+            type="search"
+            id="s4-search-input"
+            class="s4-search-input"
+            placeholder="Search product....."
+            aria-label="Search product"
+          />
+          <button type="button" class="s4-search-btn" id="s4-search-btn" aria-label="Search">
+            <img src="assets/s4-search-box.svg" alt="" class="s4-search-outline" width="28" height="28" />
+            <span class="s4-search-inner">
+              <img src="assets/s4-search-circle.svg" alt="" class="s4-search-circle" width="13" height="13" />
+              <img src="assets/s4-search-handle.svg" alt="" class="s4-search-handle" width="6" height="6" />
+            </span>
+          </button>
+        </div>
+
+        <div class="s4-pills-row" role="tablist" aria-label="Quick Categories">
+          <button type="button" class="s4-pill" data-s4-pill="clothing">clothing</button>
+          <button type="button" class="s4-pill s4-pill--electronics" data-s4-pill="electronics">Electronics</button>
+          <button type="button" class="s4-pill" data-s4-pill="food">Food</button>
+        </div>
+
+        <div class="s4-deals-badge-row">
+          <span class="s4-deals-badge">Deals</span>
+        </div>
+
+        <div class="s4-categories-grid">
+          <button type="button" class="s4-cat-card" data-s4-cat="dairy">
+            <div class="s4-cat-icons-cluster">
+              <img src="assets/s4-cat-eggs.svg" alt="" class="s4-cat-eggs" width="20" height="20" />
+              <img src="assets/s4-cat-bread.svg" alt="" class="s4-cat-bread" width="19" height="18" />
+              <img src="assets/s4-cat-milk.svg" alt="" class="s4-cat-milk" width="14" height="20" />
+            </div>
+            <span class="s4-cat-label s4-cat-label--dairy">Dairy, Eggs &amp;cheese</span>
+          </button>
+
+          <button type="button" class="s4-cat-card" data-s4-cat="bakery">
+            <div class="s4-cat-bakery-cluster">
+              <img src="assets/s4-cat-bakery.svg" alt="" class="s4-bakery-1" width="25" height="25" />
+              <img src="assets/s4-cat-bakery.svg" alt="" class="s4-bakery-2" width="25" height="25" />
+              <img src="assets/s4-cat-bakery.svg" alt="" class="s4-bakery-3" width="25" height="25" />
+            </div>
+            <span class="s4-cat-label">Bakery</span>
+          </button>
+
+          <button type="button" class="s4-cat-card" data-s4-cat="water">
+            <img src="assets/s4-cat-water.svg" alt="" class="s4-cat-water-icon" width="38" height="38" />
+            <span class="s4-cat-label">Water</span>
+          </button>
+        </div>
+
+        <div class="s4-divider-section">
+          <button type="button" class="s4-more-btn" data-nav="screen-6" title="New Report" aria-label="Open New Report">
+            <img src="assets/s4-details-more.svg" alt="" width="24" height="24" />
+          </button>
+          <img src="assets/s4-divider-line.svg" alt="" class="s4-divider-img" width="363" height="2" />
+        </div>
+
+        <div class="s4-deals-grid" id="s4-deals-grid">
+          <article class="s4-deal-card s4-deal-card--meat" data-title="beef entrecote steak">
+            <button type="button" class="s4-heart-btn" aria-label="Toggle favourite" aria-pressed="false">
+              <img src="assets/s4-heart.svg" alt="" width="24" height="24" />
+            </button>
+            <img src="assets/s4-meat.svg" alt="Beef Entrecote Steak" class="s4-deal-img-meat" width="41" height="41" />
+            <h2 class="s4-deal-title">Beef Entrecote Steak - 0.25kg</h2>
+            <p class="s4-deal-price">52.5 EGP</p>
+          </article>
+
+          <article class="s4-deal-card s4-deal-card--eggs" data-title="seoudi red eggs">
+            <button type="button" class="s4-heart-btn" aria-label="Toggle favourite" aria-pressed="false">
+              <img src="assets/s4-heart.svg" alt="" width="24" height="24" />
+            </button>
+            <img src="assets/s4-eggs-card.svg" alt="Seoudi Red Eggs" class="s4-deal-img-eggs" width="38" height="38" />
+            <h2 class="s4-deal-title">Seoudi Red Eggs - 30 pieces</h2>
+            <p class="s4-deal-price">75 EGP</p>
+          </article>
+        </div>
+
+        <nav class="s4-bottom-nav" aria-label="Primary Navigation">
+          <button type="button" class="s4-nav-item is-active" data-nav="screen-4">
+            <img src="assets/s4-home.svg" alt="" width="30" height="31" />
+            <span>HOME</span>
+          </button>
+          <button type="button" class="s4-nav-item" data-nav="screen-8">
+            <img src="assets/s4-products-nav.svg" alt="" width="37" height="37" />
+            <span>Products</span>
+          </button>
+          <button type="button" class="s4-nav-item" data-nav="screen-7">
+            <img src="assets/s4-deals-nav.svg" alt="" width="37" height="37" />
+            <span>Deals</span>
+          </button>
+          <button type="button" class="s4-nav-item" data-nav="screen-6">
+            <img src="assets/s4-profile-vector.svg" alt="" width="37" height="37" />
+            <span>Profile</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- ==================== (New Report)6 ==================== -->
+      <section class="screen screen-6" id="screen-6" data-name="iPhone 16 - 6" aria-label="New Report Screen">
+        <header class="s6-header">
+          <button type="button" class="s6-back-trigger" data-back aria-label="Go back">
+            <img src="assets/s6-danger.svg" alt="Warning" width="46" height="46" />
+          </button>
+          <div class="s6-header-text">
+            <h1 class="s6-title">New Report</h1>
+            <p class="s6-subtitle">Help us</p>
+          </div>
+        </header>
+
+        <form class="s6-form" id="report-form" novalidate>
+          <div class="s6-field s6-field--product">
+            <label class="s6-label" for="report-product">Product Name</label>
+            <input
+              id="report-product"
+              name="productName"
+              type="text"
+              class="s6-input"
+              placeholder="Enter The Product Here..."
+              required
+            />
+          </div>
+
+          <div class="s6-field s6-field--description">
+            <label class="s6-label" for="report-description">Description(optional)</label>
+            <textarea
+              id="report-description"
+              name="description"
+              class="s6-textarea"
+              placeholder="Describe what happened..."
+            ></textarea>
+          </div>
+
+          <div class="s6-field s6-field--evidence">
+            <span class="s6-evidence-label">EVIDENCE / SCREENSHOTS</span>
+            <label class="s6-upload-box" for="report-files" id="s6-upload-dropzone">
+              <img src="assets/s6-upload.svg" alt="" class="s6-upload-icon" width="30" height="30" />
+              <span class="s6-upload-title">Tap to upload screenshots</span>
+              <span class="s6-upload-hint">JPG, PNG or PDF - max 10MB each</span>
+              <span class="s6-upload-selected" id="s6-upload-selected"></span>
+              <input
+                id="report-files"
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf"
+                multiple
+                hidden
+              />
+            </label>
+          </div>
+
+          <button type="submit" class="s6-submit-btn">Submit Report</button>
+        </form>
+      </section>
+
+      <!-- ====================  (My Favourite)7 ==================== -->
+      <section class="screen screen-7" id="screen-7" data-name="iPhone 16 - 7" aria-label="My Favourite Screen">
+        <header class="s7-header">
+          <button type="button" class="s7-back-btn" data-back aria-label="Back">
+            <img src="assets/s7-back-arrow.svg" alt="" width="40" height="32" />
+          </button>
+          <h1 class="s7-title">My Favourite</h1>
+        </header>
+
+        <div class="s7-search-bar">
+          <img src="assets/s7-search.svg" alt="" class="s7-search-icon" width="18" height="18" />
+          <input
+            type="search"
+            id="s7-search-input"
+            class="s7-search-input"
+            placeholder="search .."
+            aria-label="Search favourites"
+          />
+        </div>
+
+        <div class="s7-filters" role="tablist" aria-label="Filter Favourites">
+          <button type="button" class="s7-chip is-active" data-filter="all">All</button>
+          <button type="button" class="s7-chip s7-chip--electronics" data-filter="electronics">Electronics</button>
+          <button type="button" class="s7-chip s7-chip--clothing" data-filter="clothing">Clothing</button>
+          <button type="button" class="s7-chip s7-chip--food" data-filter="food">Food</button>
+        </div>
+
+        <div class="s7-cards-list" id="s7-cards-list">
+          <article class="s7-card" data-category="food" data-search="rice bag premium long-grain rice 1 kg">
+            <div class="s7-thumb">
+              <img src="assets/s7-products-sprite.png" alt="Rice Bag" class="s7-sprite s7-sprite--rice" />
+            </div>
+            <div class="s7-card-body">
+              <div class="s7-card-top">
+                <h2 class="s7-card-title">Rice Bag</h2>
+                <button type="button" class="s7-fav-btn is-liked" aria-label="Toggle favourite" aria-pressed="true">
+                  <img src="assets/s7-heart.svg" alt="" width="18" height="18" />
+                </button>
+              </div>
+              <p class="s7-card-desc">Premium long-grain rice · 1 kg</p>
+              <div class="s7-card-bottom">
+                <button type="button" class="s7-buy-btn" data-product="Rice Bag">Buy</button>
+                <button type="button" class="s7-add-btn" data-product="Rice Bag" aria-label="Add Rice Bag">
+                  <img src="assets/s7-plus.svg" alt="" width="14" height="14" />
+                </button>
+                <div class="s7-prices">
+                  <span class="s7-price-now">EGP 124.00</span>
+                  <span class="s7-price-old">EGP 149.00</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="s7-card" data-category="food" data-search="prickly pear fresh and sweet 500 g">
+            <div class="s7-thumb">
+              <img src="assets/s7-products-sprite.png" alt="Prickly Pear" class="s7-sprite s7-sprite--pear" />
+            </div>
+            <div class="s7-card-body">
+              <div class="s7-card-top">
+                <h2 class="s7-card-title">Prickly Pear</h2>
+                <button type="button" class="s7-fav-btn is-liked" aria-label="Toggle favourite" aria-pressed="true">
+                  <img src="assets/s7-heart.svg" alt="" width="18" height="18" />
+                </button>
+              </div>
+              <p class="s7-card-desc">Fresh and sweet · 500 g</p>
+              <div class="s7-card-bottom">
+                <button type="button" class="s7-buy-btn" data-product="Prickly Pear">Buy</button>
+                <button type="button" class="s7-add-btn" data-product="Prickly Pear" aria-label="Add Prickly Pear">
+                  <img src="assets/s7-plus.svg" alt="" width="14" height="14" />
+                </button>
+                <div class="s7-prices">
+                  <span class="s7-price-now">EGP 124.00</span>
+                  <span class="s7-price-old">EGP 149.00</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="s7-card" data-category="food" data-search="cooking oil pure sunflower oil 1 l">
+            <div class="s7-thumb">
+              <img src="assets/s7-products-sprite.png" alt="Cooking Oil" class="s7-sprite s7-sprite--oil" />
+            </div>
+            <div class="s7-card-body">
+              <div class="s7-card-top">
+                <h2 class="s7-card-title">Cooking Oil</h2>
+                <button type="button" class="s7-fav-btn is-liked" aria-label="Toggle favourite" aria-pressed="true">
+                  <img src="assets/s7-heart.svg" alt="" width="18" height="18" />
+                </button>
+              </div>
+              <p class="s7-card-desc">Pure sunflower oil · 1 L</p>
+              <div class="s7-card-bottom">
+                <button type="button" class="s7-buy-btn" data-product="Cooking Oil">Buy</button>
+                <button type="button" class="s7-add-btn" data-product="Cooking Oil" aria-label="Add Cooking Oil">
+                  <img src="assets/s7-plus.svg" alt="" width="14" height="14" />
+                </button>
+                <div class="s7-prices">
+                  <span class="s7-price-now">EGP 124.00</span>
+                  <span class="s7-price-old">EGP 149.00</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="s7-card" data-category="food" data-search="meat stick premium beef strips 250 g">
+            <div class="s7-thumb">
+              <img src="assets/s7-products-sprite.png" alt="Meat Stick" class="s7-sprite s7-sprite--meat" />
+            </div>
+            <div class="s7-card-body">
+              <div class="s7-card-top">
+                <h2 class="s7-card-title">Meat Stick</h2>
+                <button type="button" class="s7-fav-btn is-liked" aria-label="Toggle favourite" aria-pressed="true">
+                  <img src="assets/s7-heart.svg" alt="" width="18" height="18" />
+                </button>
+              </div>
+              <p class="s7-card-desc">Premium beef strips · 250 g</p>
+              <div class="s7-card-bottom">
+                <button type="button" class="s7-buy-btn" data-product="Meat Stick">Buy</button>
+                <button type="button" class="s7-add-btn" data-product="Meat Stick" aria-label="Add Meat Stick">
+                  <img src="assets/s7-plus.svg" alt="" width="14" height="14" />
+                </button>
+                <div class="s7-prices">
+                  <span class="s7-price-now">EGP 124.00</span>
+                  <span class="s7-price-old">EGP 149.00</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <p class="s7-empty-state" id="s7-empty-state" hidden>No matching products in this category.</p>
+        </div>
+      </section>
+
+      <!-- ====================  (Categories & Offers)8 ==================== -->
+      <section class="screen screen-8" id="screen-8" data-name="iPhone 16 - 8" aria-label="Categories Screen">
+        <div class="s8-search-wrap">
+          <input
+            type="search"
+            id="s8-search-input"
+            class="s8-search-input"
+            placeholder="Search product....."
+            aria-label="Search product"
+          />
+          <button type="button" class="s4-search-btn" id="s8-search-btn" aria-label="Search">
+            <img src="assets/s8-search-box.svg" alt="" class="s4-search-outline" width="28" height="28" />
+            <span class="s4-search-inner">
+              <img src="assets/s8-search-circle.svg" alt="" class="s4-search-circle" width="13" height="13" />
+              <img src="assets/s8-search-handle.svg" alt="" class="s4-search-handle" width="6" height="6" />
+            </span>
+          </button>
+        </div>
+
+        <button type="button" class="s8-banner-btn" data-nav="screen-7" aria-label="25% Off Today Special Offer">
+          <img
+            src="assets/s8-banner.png"
+            alt="25% Off Today"
+            class="s8-banner-img"
+            width="337"
+            height="149"
+          />
+        </button>
+
+        <h1 class="s8-section-title">Categories</h1>
+
+        <div class="s8-categories-wrap">
+          <img
+            src="assets/s8-categories.png"
+            alt="Categories: Diary Products, Fruits, School, Bread, Meat & Fish, Vegetables"
+            class="s8-categories-img"
+            width="367"
+            height="284"
+          />
+          <div class="s8-categories-hitgrid">
+            <button type="button" class="s8-cat-hit" data-cat-name="Diary Products" aria-label="Diary Products"></button>
+            <button type="button" class="s8-cat-hit" data-cat-name="Fruits" aria-label="Fruits"></button>
+            <button type="button" class="s8-cat-hit" data-cat-name="School" aria-label="School"></button>
+            <button type="button" class="s8-cat-hit" data-cat-name="Bread" aria-label="Bread"></button>
+            <button type="button" class="s8-cat-hit" data-cat-name="Meat & Fish" aria-label="Meat and Fish"></button>
+            <button type="button" class="s8-cat-hit" data-cat-name="Vegetables" aria-label="Vegetables"></button>
+          </div>
+        </div>
+
+        <div class="s8-offers-row">
+          <h2 class="s8-offers-title">Special Offers</h2>
+          <button type="button" class="s8-view-all" data-nav="screen-7">View All</button>
+        </div>
+
+        <nav class="s8-bottom-nav" aria-label="Primary Navigation">
+          <button type="button" class="s4-nav-item" data-nav="screen-4">
+            <img src="assets/s8-home.svg" alt="" width="30" height="31" />
+            <span>HOME</span>
+          </button>
+          <button type="button" class="s4-nav-item is-active" data-nav="screen-8">
+            <img src="assets/s8-products-nav.svg" alt="" width="37" height="37" />
+            <span>Products</span>
+          </button>
+          <button type="button" class="s4-nav-item" data-nav="screen-7">
+            <img src="assets/s8-deals-nav.svg" alt="" width="37" height="37" />
+            <span>Deals</span>
+          </button>
+          <button type="button" class="s4-nav-item" data-nav="screen-6">
+            <img src="assets/s8-profile.svg" alt="" width="37" height="37" />
+            <span>Profile</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- ====================  (Confirmation)9 ==================== -->
+      <section class="screen screen-9" id="screen-9" data-name="iPhone 16 - 9" aria-label="Confirmation Screen">
+        <header class="s9-top-bar">
+          <h1 class="s9-top-title">CONFIRMATION</h1>
+          <button type="button" class="s9-step-pill" data-nav="screen-10" title="View Verification Status">13</button>
+        </header>
+
+        <div class="s9-body">
+          <img
+            src="assets/s9-confetti.png"
+            alt="Report Submitted"
+            class="s9-confetti"
+            width="242"
+            height="151"
+          />
+          <h2 class="s9-heading">Report Submitted!</h2>
+          <button type="button" class="s9-ticket-btn" id="s9-ticket-id" data-nav="screen-10">
+            Ticket ID:&nbsp;#MD-88392
+          </button>
+        </div>
+
+        <button type="button" class="s9-cta-btn" data-nav="screen-4">Back to Dashboard</button>
+      </section>
+
+      <!-- ====================  (Verification Status)10 ==================== -->
+      <section class="screen screen-10" id="screen-10" data-name="iPhone 16 - 10" aria-label="Verification Status Screen">
+        <header class="s10-top-bar">
+          <h1 class="s10-top-title">Verification Status</h1>
+          <span class="s10-step-pill">11</span>
+        </header>
+
+        <div class="s10-body">
+          <img
+            src="assets/s10-hourglass.png"
+            alt="Under Review"
+            class="s10-hourglass"
+            width="76"
+            height="77"
+          />
+          <h2 class="s10-status-title">Under Review</h2>
+          <p class="s10-status-desc">Admins are validating your<br />Report</p>
+        </div>
+
+        <button type="button" class="s10-cta-btn" data-nav="screen-4">Done</button>
+      </section>
+
+      <!-- Toast feedback inside phone frame -->
+      <div class="app-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
