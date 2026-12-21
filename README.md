@@ -136,3 +136,23 @@ assets/                     الشعارات والأيقونات
 
 ## v11
 - تحديث Gemini لأحدث Flash مستقر `gemini-3.8-flash` افتراضيًا في مساعد التسوق وملخص مخزون الأدمن وملف الإعدادات المثال، مع بديل تلقائي `gemini-3.5-flash-lite` ثم النموذج المضبوط محليًا لو مختلف، قبل إظهار أي خطأ.
+
+## النشر على InfinityFree | Deploy on InfinityFree
+
+الدومين الحالي: `https://madmoon-seoudi.freehosting.dev` (PHP 8.4).
+
+1. من لوحة InfinityFree ← **MySQL Databases** اعمل قاعدة بيانات جديدة، وسجّل قيم الـ Host والـ Username والـ Database Name وكلمة المرور اللي اللوحة تعرضها.
+2. افتح **phpMyAdmin** من اللوحة، اختر القاعدة اللي عملتها، واعمل **Import** لملف `madmoon-database-infinityfree.sql` (نسخة من `database.sql` من غير `CREATE DATABASE`/`USE` لأن القاعدة موجودة مسبقًا على الاستضافة).
+3. ارفع حزمة `madmoon-deploy-infinityfree.zip` من **File Manager** إلى فولدر `htdocs` وفك ضغطها هناك، بحيث `index.html` يبقى في جذر `htdocs` مباشرة. الحزمة فيها ملفات الموقع بس، من غير `database.sql` و`README` وأي مفاتيح.
+4. على السيرفر بس، اعمل ملف `Software/config/config.local.php` (انسخه من `config.local.example.php`) واملأ فيه:
+   - `db_host` / `db_user` / `db_pass` / `db_name` بقيم قاعدة InfinityFree من الخطوة 1. من غير القيم دي الكود بيستخدم افتراضي XAMPP المحلي، فالموقع المحلي مش بيتأثر.
+   - `gemini_api_key` بمفتاح Gemini الجديد.
+   - `google_client_id` / `google_client_secret`، وخلي `google_redirect_uri` هي:
+     `https://madmoon-seoudi.freehosting.dev/Software/google_auth.php`
+5. في Google Cloud Console ← Credentials ← OAuth client، ضيف نفس رابط الـ redirect اللي فوق في **Authorized redirect URIs** (جنب رابط localhost لو عايز الاتنين يشتغلوا).
+6. فعّل **SSL** للدومين من لوحة InfinityFree عشان الموقع يفتح بـ HTTPS.
+7. اتأكد إن فولدر `Software/uploads/` قابل للكتابة عشان صور أدلة التقارير تترفع.
+8. غيّر كلمات مرور الحسابات التجريبية (`test@madmoon.local` / `admin@madmoon.local`) قبل ما تشارك الرابط، لأن الموقع بقى عام على الإنترنت.
+9. جرّب: الصفحة الرئيسية، تسجيل الدخول، السلة وإتمام طلب، تتبع طلب، تقرير، مساعد التسوق، ولوحة الأدمن على `https://madmoon-seoudi.freehosting.dev/Software/admins/admin_dashboard.php`.
+
+> ⚠️ ملف `config.local.php` على السيرفر فيه كل الأسرار: ما يترفعش على GitHub، وما يتحطش جوه أي zip بيتبعت لحد.

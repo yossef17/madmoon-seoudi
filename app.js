@@ -864,7 +864,7 @@ async function sendChat(message, options = {}) {
   }
   const typing = addMessage('', 'bot', [], { typing: true });
   try {
-    const res = await fetch('Software/ai_chat.php', {
+    const res = await fetch('Software/assistant.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
