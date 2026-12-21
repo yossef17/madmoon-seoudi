@@ -550,7 +550,7 @@ async function submitLogin(event) {
   event.preventDefault();
   const identifier = $('#login-identifier').value.trim();
   const password = $('#login-password').value;
-  let ok = fieldError('login-identifier-error', identifier ? '' : 'اكتب رقم الهاتف أو البريد الإلكتروني');
+  let ok = fieldError('login-identifier-error', identifier ? '' : 'اكتب بريدك الإلكتروني أو رقم هاتفك');
   ok = fieldError('login-password-error', password ? '' : 'اكتب كلمة المرور') && ok;
   if (!ok) return;
   const btn = $('#login-submit');
@@ -574,7 +574,7 @@ async function submitRegister(event) {
   const password = $('#register-password').value;
   const confirm = $('#register-confirm').value;
   let ok = fieldError('register-name-error', name.length >= 2 ? '' : 'اكتب اسمك بالكامل');
-  ok = fieldError('register-email-error', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'اكتب بريد إلكتروني صحيح') && ok;
+  ok = fieldError('register-email-error', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'اكتب إيميل صحيح، مثال: name@mail.com') && ok;
   ok = fieldError('register-phone-error', !phone || /^01\d{9}$/.test(phone) ? '' : 'رقم الهاتف لازم يكون 11 رقم ويبدأ بـ01') && ok;
   ok = fieldError('register-password-error', password.length >= 6 ? '' : 'كلمة المرور لازم تكون 6 حروف على الأقل') && ok;
   ok = fieldError('register-confirm-error', confirm === password ? '' : 'تأكيد كلمة المرور مش مطابق') && ok;
@@ -1524,21 +1524,21 @@ loadProducts();
     'التوصيل إلى:':'Deliver to:','مدينتي':'My City','تتبع طلب':'Track Order','مركز المساعدة':'Help Center','مركز التقارير':'Reports Center',
     'التصنيفات':'Categories','عروض اليوم':'Today\'s Deals','المنتجات':'Products','ليه مضمون؟':'Why Madmoon?','مقترح لك':'For You','قائمتي':'My List',
     'تسجيل الدخول':'Log In','دوّر على منتج…':'Search products…','المفضلة':'Favourites','السلة':'Cart','فتح قائمة التنقل':'Open navigation',
-    'العلامة المميزة: مضمون':'Our mark: Madmoon','تسوق وانت مطمّن…':'Shop with peace of mind…','كل منتج':'Every product is',
-    'منتجات موثوقة بشارة ثقة، سعر مضمون، ولو لقيت أي مشكلة اعمل تقرير بصورة وخد رقم تذكرة وتابع حالته لحد ما تتحل. ومساعد التسوق الذكي يجهز لك طلباتك في ثواني.':'Trusted products with a quality badge and a guaranteed price. Found a problem? File a report with a photo, get a ticket number and track it until it is solved. Our smart assistant prepares your order in seconds.',
-    'شوف عروض اليوم':'See Today\'s Deals','جرّب مساعد التسوق':'Try the Shopping Assistant','منتج موثوق':'trusted products','ثانية':'seconds','لعمل تقرير':'to file a report','سعر مضمون':'guaranteed price','إجمالي توفيرك مع مضمون':'your total savings with Madmoon',
+    'علامتنا المميزة: مضمون':'Our mark: Madmoon','طلبات بيتك توصلك':'Your groceries, delivered','وانت':'while you stay','مطمّن':'relaxed',
+    'خضار وفاكهة طازجة، لحوم وألبان مضمونة الجودة، وأسعار واضحة من أول نظرة. ولو أي حاجة ما عجبتكش، بلّغنا بصورة وخد رقم تذكرة وتابع حقك لحد ما يوصلك.':'Fresh produce, quality-checked meat and dairy, and clear prices at a glance. If anything is not right, report it with a photo, get a ticket number and follow your case until it is resolved.',
+    'شوف عروض اليوم':'See Today\'s Deals','اخترناها لك على ذوقك، من سلتك ومفضلتك':'Picked for your taste, from your cart and favourites','كمّل من حيث وقفت، طلبك لسه مستنيك':'Pick up where you left off — your order is waiting','مش بس متجر… دي ثقة بنبنيها معاك في كل طلب':'More than a store — trust we build with every order','لو أي منتج ما عجبكش، بلّغنا وخد رقم تذكرة وتابع حقك':'If anything is not right, report it, get a ticket and follow your case','سجّل بإيميلك في ثواني، ورقم الموبايل اختياري':'Sign up with your email in seconds — phone is optional','أهلًا بيك تاني، كمّل تسوقك من حيث وقفت':'Welcome back — pick up your shopping where you left off','البريد الإلكتروني أو رقم الهاتف *':'Email or phone number *','جرّب مساعد التسوق':'Try the Shopping Assistant','منتج بشارة ثقة':'quality-badged products','ثانية':'seconds','لبلاغك يوصلنا':'for your report to reach us','سعر واضح ومضمون':'clear, guaranteed price','إجمالي اللي وفرته معانا':'your total savings with us',
     'كل منتج مضمون':'Every product guaranteed','فحص جودة وصلاحية قبل العرض':'Quality & expiry checked before listing','سلة الأسبوع':'Weekly Basket','لبن بلدي 1 لتر':'Milk 1L','بيض أحمر 30 بيضة':'Red eggs ×30','عيش بلدي 10 أرغفة':'Baladi bread ×10',
     'خصم 10% بكوبون MADMOON10':'10% off with code MADMOON10','توصيل مجاني للطلبات فوق 300 ج.م':'Free delivery over EGP 300','كل منتج بشارة ثقة مضمون':'Every product carries the Madmoon badge','نقطة ولاء لكل 10 ج.م':'1 loyalty point per EGP 10',
-    'تصفح بالتصنيف':'Shop by Category','اختار تصنيف وهنفلتر لك المنتجات على طول':'Pick a category and we filter instantly',
+    'تصفح بالتصنيف':'Shop by Category','كل اللي بيتك محتاجه، مرتّب قدامك على طول':'Everything your home needs, neatly in front of you',
     'ألبان وبيض':'Dairy & Eggs','مخبوزات':'Bakery','لحوم ودواجن':'Meat & Poultry','خضار وفاكهة':'Fruits & Vegetables','مشروبات':'Drinks','منظفات وعناية':'Cleaning & Care',
-    'عروض فلاش اليوم ⚡':'Today\'s Flash Deals ⚡','خصومات حقيقية وسعر مضمون لحد نهاية اليوم — الحق قبل ما تخلص':'Real discounts, guaranteed price until midnight — grab them fast','ينتهي خلال':'Ends in','التالي':'Next','السابق':'Previous',
-    'كل المنتجات':'All Products','منتجات بشارة ثقة «مضمون» وسعر واضح من غير مفاجآت':'Madmoon-badged products, clear prices, no surprises','منتجاتك المفضلة المحفوظة':'Your saved favourites',
+    'عروض فلاش اليوم ⚡':'Today\'s Flash Deals ⚡','خصومات النهارده بس، وبنفس السعر المضمون — الحقها قبل ما تخلص':'Today only, at the same guaranteed price — grab them fast','ينتهي خلال':'Ends in','التالي':'Next','السابق':'Previous',
+    'كل المنتجات':'All Products','كل منتج عدّى فحص الجودة، وسعره واضح من غير مفاجآت':'Every product passed our quality check, with clear prices and no surprises','منتجاتك المفضلة المحفوظة':'Your saved favourites',
     'ترتيب':'Sort','الأبرز':'Featured','السعر: من الأقل':'Price: low to high','السعر: من الأعلى':'Price: high to low','الأعلى تقييمًا':'Top rated','أكبر خصم':'Biggest discount','الكل':'All',
     'اقتراحات ذكية على حسب سلتك ومفضلتك وآخر تصنيف شفته':'Smart picks based on your cart, favourites and last category',
     'آخر منتجات شاهدتها':'Recently Viewed','كمل من حيث وقفت':'Pick up where you left off',
-    'مخطط الميزانية الذكي':'Smart Budget Planner','قولنا ميزانيتك وعدد الأفراد، ونرتب لك سلة متوازنة من كل التصنيفات':'Tell us your budget and family size, we build a balanced basket','الميزانية (ج.م)':'Budget (EGP)','عدد الأفراد':'People','رتّب لي السلة':'Build my basket','أضف السلة المقترحة كلها لسلتي':'Add the whole suggested basket to my cart',
-    'قائمة التسوق الذكية':'Smart Shopping List','احفظ طلباتك المتكررة وضيفها كلها للسلة بضغطة واحدة':'Save repeat orders and add them all in one tap','اسم القائمة':'List name','مثال: طلبات الأسبوع':'e.g. Weekly groceries','إنشاء قائمة من المفضلة':'Create list from favourites','تقدر كمان تضيف أي منتج لقائمتك من زر القائمة على كارت المنتج.':'You can also add any product from the list button on its card.',
-    'تتبع طلبك':'Track Your Order','اكتب كود الطلب اللي وصلك بعد تأكيد الشراء وتابع مراحله':'Enter your order code and follow its stages','كود الطلب ORD-…':'Order code ORD-…','تتبع':'Track','كود الطلب':'Order code','تم استلام الطلب':'Order received','قيد التجهيز':'Preparing','خرج للتوصيل':'Out for delivery','تم التوصيل':'Delivered','تم الاستلام':'Received',
+    'مخطط الميزانية الذكي':'Smart Budget Planner','قولنا ميزانيتك وعدد أفراد البيت، ونرتّب لك سلة تكفي وتوفّر':'Tell us your budget and household size, we build a basket that covers and saves','الميزانية (ج.م)':'Budget (EGP)','عدد الأفراد':'People','رتّب لي السلة':'Build my basket','أضف السلة المقترحة كلها لسلتي':'Add the whole suggested basket to my cart',
+    'قائمة التسوق الذكية':'Smart Shopping List','طلباتك اللي بتتكرر كل أسبوع، جاهزة بضغطة واحدة':'Your weekly repeat orders, ready in one tap','اسم القائمة':'List name','مثال: طلبات الأسبوع':'e.g. Weekly groceries','إنشاء قائمة من المفضلة':'Create list from favourites','تقدر كمان تضيف أي منتج لقائمتك من زر القائمة على كارت المنتج.':'You can also add any product from the list button on its card.',
+    'تتبع طلبك':'Track Your Order','اكتب كود طلبك وشوف وصل لفين، خطوة بخطوة':'Enter your order code and see where it is, step by step','كود الطلب ORD-…':'Order code ORD-…','تتبع':'Track','كود الطلب':'Order code','تم استلام الطلب':'Order received','قيد التجهيز':'Preparing','خرج للتوصيل':'Out for delivery','تم التوصيل':'Delivered','تم الاستلام':'Received',
     'ليه «مضمون»؟':'Why Madmoon?','مش مجرد متجر… دي منظومة ثقة كاملة بينك وبين سعودي':'Not just a store — a full trust system between you and Seoudi',
     'شارة ثقة على كل منتج':'A trust badge on every product','كل منتج بيعدي بفحص جودة وتاريخ صلاحية قبل ما يتعرض، وعليه شارة «مضمون».':'Every product passes quality and expiry checks before listing, with the Madmoon badge.',
     'السعر مضمون':'Guaranteed price','لو لقيت نفس المنتج أرخص أو السعر اتغير بعد الطلب، بلّغنا وهنعدّل لك الفرق.':'Found it cheaper, or the price changed after ordering? Tell us and we refund the difference.',
@@ -1780,6 +1780,42 @@ loadProducts();
       return { reply: 'أنا مساعد التسوق الذكي في مضمون. أقدر أقترح مقادير وصفات، أرتب سلة على قد ميزانيتك، أجاوب عن أسعار ومخزون المنتجات، وأتابع طلبك بكوده.', products: [] };
     }
     return _localFallback(message);
+  };
+
+  const _fallbackV6 = localChatFallback;
+  localChatFallback = function (message) {
+    const text = String(message).toLowerCase().replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+    const has = re => re.test(text);
+    if (has(/اخزن|تخزين|احفظ|يقعد|صلاحيه|ينتهي|فريزر|تلاجه|ثلاجه/)) {
+      return { reply: 'قاعدة سريعة: الخضار الورقي في التلاجة ملفوف في فوطة نضيفة، الطماطم بره التلاجة لو لسه ما استوتش، اللحوم والدواجن في الفريزر على طول لو مش هتطبخها النهارده، والألبان والبيض في أبرد رف في التلاجة بعيد عن الباب. وكل منتج عندنا مفحوص الصلاحية قبل العرض، ولو لقيت أي مشكلة بلّغنا برقم تذكرة.', products: [] };
+    }
+    if (has(/صحي|دايت|رجيم|سعرات|بروتين|تغذيه|فيتامين/)) {
+      const healthy = products.filter(p => ['produce','dairy','meat'].includes(p.category)).sort((a,b)=>b.rating-a.rating).slice(0,4);
+      return { reply: 'لو هدفك أكل أخف وأصح، ركّز على الخضار والفاكهة الطازجة والبروتين الخفيف والألبان قليلة الدسم، وقلل المقليات والسكريات. دي اختيارات كويسة تبدأ بيها من عندنا:', products: healthy };
+    }
+    if (has(/اطبخ|طبخ|وصفه|اكله|عشا|غدا|اكل ايه|اعمل ايه النهارده/)) {
+      const picks = ['مكرونة','طماطم','جبنة','بيض'].map(n=>products.find(p=>p.name.includes(n))).filter(Boolean);
+      return { reply: 'عندي أفكار سريعة: مكرونة بالصلصة والجبنة، أو شكشوكة بالبيض والطماطم، أو كشري لو عايز أكلة تشبع. قولّي اسم الأكلة اللي في دماغك وأجهز لك مقاديرها، أو ابدأ بدول:', products: picks };
+    }
+    if (has(/حساب|اسجل|تسجيل|اشترك|عضويه/)) {
+      return { reply: 'تقدر تعمل حسابك بإيميلك في ثواني من زر «تسجيل الدخول» فوق، ورقم الموبايل اختياري. الحساب بيخليك تتابع طلباتك ومفضلتك ونقاط الولاء وتعيد طلبك بسرعة.', products: [] };
+    }
+    if (has(/نقط|ولاء|كوبون|خصم اضافي|برومو/)) {
+      return { reply: 'عندك كوبون MADMOON10 بخصم 10% في السلة، ونقاط الولاء بتتحسب نقطة لكل 10 ج.م وبتتسجل مع كل طلب في حسابك.', products: [] };
+    }
+    if (has(/يوصل امتي|هيوصل|مده التوصيل|وقت التوصيل|توصيل سريع/)) {
+      return { reply: 'بنوصل في نفس اليوم داخل المدينة، يوميًا من 8 صباحًا لحد 12 منتصف الليل. التوصيل مجاني فوق 300 ج.م بعد الخصم، وغير كده 25 ج.م، والدفع عند الاستلام.', products: [] };
+    }
+    if (has(/مين عمل|مين صاحب|عن الموقع|عن مضمون|ايه مضمون/)) {
+      return { reply: 'مضمون هي علامة الثقة بتاعة سعودي ماركت: كل منتج مفحوص الجودة والصلاحية وعليه شارة ثقة، والسعر مضمون، ولو فيه مشكلة بتبلغ برقم تذكرة وتتابع لحد الحل.', products: [] };
+    }
+    if (has(/صباح|مساء|عامل ايه|اخبارك|ازيك/)) {
+      return { reply: 'أهلًا بيك، نورتني في مضمون. قولّي طلبات بيتك النهارده وأنا أرتبها لك، أو اسألني عن سعر أو وصفة أو حالة طلب.', products: [] };
+    }
+    if (has(/جو|طقس|حر|برد/)) {
+      return { reply: 'أنا مساعد تسوق مش نشرة جوية، بس لو الجو حر أقدر أرشح لك عصاير وفاكهة طازجة تبرد عليك. تحب أجهز لك تشكيلة؟', products: products.filter(p=>p.category==='produce').sort((a,b)=>b.rating-a.rating).slice(0,4) };
+    }
+    return _fallbackV6(message);
   };
 
   function speak(text) {
