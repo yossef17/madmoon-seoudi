@@ -582,3 +582,4 @@ body.cart-open{overflow:hidden}
 .chat-head{gap:10px}.chat-head-info{flex:1;min-width:0}
 
 .chat-panel{resize:both;min-width:300px;min-height:380px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+.compare-scroll{overflow-x:auto}

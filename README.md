@@ -2,14 +2,14 @@
 
 منصة تسوق إلكتروني عربية متكاملة مبنية على فكرة **الثقة**: كل منتج يحمل شارة «مضمون»، مع مركز تقارير برقم تذكرة ومتابعة حالة، ومساعد تسوق ذكي يعمل بـ Google Gemini ويجيب من بيانات المتجر الحقيقية.
 
-**الموقع المباشر:** https://madmoon-seoudi.freehosting.dev/
+**الموقع المباشر:** <https://madmoon-seoudi.freehosting.dev/>
 
 An Arabic RTL e-commerce platform built around trust: verified products with a «Madmoon» trust badge, a real report center with ticket tracking, and a Gemini-powered shopping assistant grounded in the store's live catalog.
 
 ## فريق العمل | Team
 
 | الاسم | الدور |
-|---|---|
+| --- | --- |
 | عمرو حمدي العليمي | UI/UX |
 | محمود محمد محمد اسماعيل | Frontend |
 | يوسف بليغ حمدي البلتاجى | Frontend والمقدمة |
